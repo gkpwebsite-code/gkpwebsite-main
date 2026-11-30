@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import InquireView from "@/components/pages/InquirePage/InquireView";
-import { getFaq } from "@/lib/site-content";
+import { getGalleries } from "@/lib/galleries";
+import { getFaq, getInquirePage, getSeo } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Inquire",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return (await getSeo()).page("inquire");
+}
 
 export default async function Page() {
-  return <InquireView faq={await getFaq()} />;
+  const [faq, content] = await Promise.all([
+    getFaq(),
+    getGalleries().then(getInquirePage),
+  ]);
+  return <InquireView faq={faq} content={content} />;
 }

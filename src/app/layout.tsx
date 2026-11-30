@@ -2,24 +2,29 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import StructuredData from "@/components/seo/StructuredData";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { getSeo } from "@/lib/site-content";
 import { fontVariables } from "@/lib/fonts";
 import { INTRO_BOOT_SCRIPT, INTRO_NOSCRIPT_STYLE } from "@/lib/intro";
 import { colors } from "@/lib/theme";
 import "@/styles/globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: SITE_NAME,
-    template: `%s · ${SITE_NAME}`,
-  },
-  description: SITE_DESCRIPTION,
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-  },
-};
+/** Site-wide defaults; the description is edited in Sanity under “Google & sharing”. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteDescription } = await getSeo();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: SITE_NAME,
+      template: `%s · ${SITE_NAME}`,
+    },
+    description: siteDescription,
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: colors.canvas,

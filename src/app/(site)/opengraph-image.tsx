@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { SITE_NAME } from "@/lib/constants";
+import { getSeo } from "@/lib/site-content";
 
 /** The picture shown when the site is shared (WhatsApp, Instagram, Facebook, iMessage…). */
 export const alt = `${SITE_NAME} — wedding photography`;
@@ -12,6 +13,21 @@ export const contentType = "image/png";
 const PHOTOS = ["nabeihazuberwedding", "annushka-karan", "sharanyavinay"];
 
 export default async function Image() {
+  // A share image chosen in Sanity (“Google & sharing”) replaces the generated one.
+  const { shareImage } = await getSeo();
+  if (shareImage) {
+    return new ImageResponse(
+      <img
+        src={shareImage}
+        alt=""
+        width={size.width}
+        height={size.height}
+        style={{ objectFit: "cover" }}
+      />,
+      size,
+    );
+  }
+
   const root = process.cwd();
   const [logoFont, subFont, ...photos] = await Promise.all([
     readFile(

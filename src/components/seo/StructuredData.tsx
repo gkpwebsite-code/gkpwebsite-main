@@ -1,14 +1,17 @@
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
-import { getSiteSettings } from "@/lib/site-content";
+import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { getSeo, getSiteSettings } from "@/lib/site-content";
 
 /** Tells search engines who the studio is, including its social profiles from Sanity. */
 export default async function StructuredData() {
-  const { socialLinks } = await getSiteSettings();
+  const [{ socialLinks }, { siteDescription }] = await Promise.all([
+    getSiteSettings(),
+    getSeo(),
+  ]);
   const data = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     name: SITE_NAME,
-    description: SITE_DESCRIPTION,
+    description: siteDescription,
     url: SITE_URL,
     sameAs: socialLinks.map((link) => link.href),
   };

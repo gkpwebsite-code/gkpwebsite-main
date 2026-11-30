@@ -3,7 +3,7 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const TESTIMONIALS_PAGE_ID = "testimonialsPage";
 
-const ITALICS_TIP = "Put *stars* around a phrase to set it in italics.";
+import { headingLines, ITALICS_TIP } from "./fields";
 
 /** The Testimonials page: a featured line, then one chapter per couple. */
 export const testimonialsPage = defineType({
@@ -12,6 +12,11 @@ export const testimonialsPage = defineType({
   type: "document",
   icon: CommentIcon,
   fields: [
+    headingLines(
+      "headingLines",
+      "Page heading",
+      'The big heading at the top (now "Kind / words.").',
+    ),
     defineField({
       name: "featuredQuote",
       title: "Big opening quote",
@@ -82,6 +87,11 @@ export const testimonialsPage = defineType({
         }),
       ],
     }),
+    headingLines(
+      "closingLines",
+      "Closing heading",
+      'The big lines at the bottom of the page (now "Your story / could be next.").',
+    ),
   ],
   preview: {
     prepare() {

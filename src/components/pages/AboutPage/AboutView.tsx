@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Reveal from "@/components/common/Reveal";
 import type { AboutPhotos } from "@/lib/about";
+import type { AboutText } from "@/lib/site-content";
 import { ROUTES } from "@/lib/constants";
 import { useReveal } from "@/lib/useReveal";
 import { cn } from "@/lib/utils";
@@ -12,8 +13,6 @@ import AboutHero from "./AboutHero";
 import ExpandingImage, { type ReelFrame } from "./ExpandingImage";
 import LitStatement from "./LitStatement";
 import { useScrollProgress } from "./useScrollProgress";
-
-const PORTRAIT = "/images/about/gautam.webp";
 
 const LEGEND =
   "font-logo-sub text-[0.6875rem] leading-none tracking-[0.14em] text-ink/45 uppercase md:text-xs";
@@ -43,14 +42,8 @@ function pickRandomReel(couples: AboutPhotos["couples"], random: boolean) {
     );
 }
 
-const BIO = [
-  "Gautam came to weddings through people, not cameras. He is most at home in the in-between moments: a father straightening a turban, a sister\u2019s laugh before the pheras, the hush that falls when the music stops.",
-  "His way of working is unhurried. He reads a room before he lifts the camera, earns the trust of your families, and lets the day unfold on its own terms. What you receive feels less like a record of the day and more like a memory of it.",
-  "Based in India and travelling wherever love takes him, he keeps his calendar small, so every couple has his full attention.",
-];
-
 /** Gautam's portrait: wipes up into view, then drifts gently against the scroll. */
-function Portrait() {
+function Portrait({ src }: { src: string }) {
   const [ref, visible] = useReveal<HTMLDivElement>(0.2);
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
@@ -76,7 +69,7 @@ function Portrait() {
       >
         <div ref={imageRef} className="absolute inset-x-0 -inset-y-[6%]">
           <Image
-            src={PORTRAIT}
+            src={src}
             alt="Gautam Khullar"
             fill
             sizes="(min-width: 768px) 45vw, 100vw"
@@ -92,7 +85,13 @@ function Portrait() {
   );
 }
 
-export default function AboutView({ photos }: { photos: AboutPhotos }) {
+export default function AboutView({
+  photos,
+  text,
+}: {
+  photos: AboutPhotos;
+  text: AboutText;
+}) {
   // Photos chosen in Sanity show as set, in order. Without them: a stable pick for the server
   // render, then a fresh random four from four different couples once the browser takes over
   // (well before anyone scrolls down to them).
@@ -121,7 +120,7 @@ export default function AboutView({ photos }: { photos: AboutPhotos }) {
         </Reveal>
         <LitStatement
           className="mx-auto mt-8 max-w-[22ch] text-[9vw] leading-[1.12] tracking-[-0.01em] text-balance md:mt-10 md:max-w-[26ch] md:text-[4.2vw]"
-          text="A wedding is never just two people. It is two families, a hundred rituals and a thousand *small glances.* We are there for all of it, and give it back to you *as it felt.*"
+          text={text.introStatement}
         />
       </section>
 
@@ -132,10 +131,10 @@ export default function AboutView({ photos }: { photos: AboutPhotos }) {
           "grid gap-10 pt-4 md:grid-cols-[0.9fr_1fr] md:gap-[6vw] md:pt-0",
         )}
       >
-        <Portrait />
+        <Portrait src={text.portrait} />
         <div className="md:py-[12svh]">
           <Reveal>
-            <p className={LEGEND}>Founder &amp; photographer</p>
+            <p className={LEGEND}>{text.founderLabel}</p>
             <h2 className="mt-5 font-display text-6xl leading-[0.95] md:text-8xl">
               Gautam
               <br />
@@ -143,7 +142,7 @@ export default function AboutView({ photos }: { photos: AboutPhotos }) {
             </h2>
           </Reveal>
           <div className="mt-10 space-y-6 md:mt-12">
-            {BIO.map((paragraph, index) => (
+            {text.bio.map((paragraph, index) => (
               <Reveal key={index} delay={index * 80}>
                 <p className="max-w-xl font-display text-xl leading-relaxed text-ink/75 md:text-2xl md:leading-relaxed">
                   {paragraph}
@@ -162,7 +161,7 @@ export default function AboutView({ photos }: { photos: AboutPhotos }) {
       {/* The approach, lit word by word as it passes. */}
       <section className={cn(GUTTER, "py-20 md:py-[14svh]")}>
         <p className={cn(LEGEND, "mb-8 md:mb-10")}>Our approach</p>
-        <LitStatement text="We don't direct your day. We watch it closely, wait for the light, and keep the moments you didn't know were happening." />
+        <LitStatement text={text.approachStatement} />
       </section>
 
       {reel.length > 0 && <ExpandingImage frames={reel} />}
@@ -175,13 +174,14 @@ export default function AboutView({ photos }: { photos: AboutPhotos }) {
         )}
       >
         <h2 className="font-display text-[15vw] leading-[0.9] tracking-[-0.02em] md:text-[9vw]">
-          {["Your story,", "told the way", "it felt."].map((line, index) => (
+          {text.closingLines.map((line, index, lines) => (
             <Reveal key={line} delay={index * 140}>
               <span
                 className={cn(
                   "block",
                   index === 1 && "md:pl-[12vw]",
-                  index === 2 && "italic md:pl-[24vw]",
+                  index >= 2 && "md:pl-[24vw]",
+                  index > 0 && index === lines.length - 1 && "italic",
                 )}
               >
                 {line}

@@ -1,12 +1,13 @@
 import { EnvelopeIcon } from "@sanity/icons/Envelope";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { headingLines } from "./fields";
 
 export const SITE_SETTINGS_ID = "siteSettings";
 
 /** Contact details and social links: one place that feeds the footer, menu and inquiry page. */
 export const siteSettings = defineType({
   name: "siteSettings",
-  title: "Contact & social links",
+  title: "Contact, social & footer",
   type: "document",
   icon: EnvelopeIcon,
   fields: [
@@ -41,6 +42,13 @@ export const siteSettings = defineType({
         "The italic line under “Based in”, e.g. Available worldwide.",
     }),
     defineField({
+      name: "bookingLine",
+      title: "Booking line",
+      type: "string",
+      description:
+        "The short line under your email in the menu, e.g. Now booking 2027 & 2028. Update it as dates fill up.",
+    }),
+    defineField({
       name: "socialLinks",
       title: "Social links",
       type: "array",
@@ -72,10 +80,15 @@ export const siteSettings = defineType({
         }),
       ],
     }),
+    headingLines(
+      "footerHeading",
+      "Footer heading",
+      'The big invitation at the top of the footer on every page (now "Let\'s tell / your story.").',
+    ),
   ],
   preview: {
     prepare() {
-      return { title: "Contact & social links" };
+      return { title: "Contact, social & footer" };
     },
   },
 });
