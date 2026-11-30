@@ -48,12 +48,14 @@ export const ABOUT_PAGE_QUERY = defineQuery(`
 
 /** Contact details and social links (footer, menu, inquiry page). */
 export const SITE_SETTINGS_QUERY = defineQuery(`
-  *[_id == "siteSettings"][0] { email, phone, basedIn, availability, socialLinks[]{ name, url } }
+  *[_id == "siteSettings"][0] { email, phone, basedIn, availability, bookingLine, socialLinks[]{ name, url }, footerHeading }
 `);
 
 /** Testimonials page, with each couple's name, slug and main photo. */
 export const TESTIMONIALS_PAGE_QUERY = defineQuery(`
   *[_id == "testimonialsPage"][0] {
+    headingLines,
+    closingLines,
     featuredQuote,
     testimonials[]{ quote, body, photo, "couple": couple->{ title, "slug": slug.current, cover } }
   }
@@ -61,9 +63,38 @@ export const TESTIMONIALS_PAGE_QUERY = defineQuery(`
 
 /** FAQ questions in their set order. */
 export const FAQ_PAGE_QUERY = defineQuery(`
-  *[_id == "faqPage"][0] { questions[]{ question, answer } }
+  *[_id == "faqPage"][0] { eyebrow, heading, intro, questions[]{ question, answer } }
 `);
 
 export const COUPLE_SLUGS_QUERY = defineQuery(`
   *[_type == "couple" && defined(slug.current)].slug.current
+`);
+
+/** About page words and Gautam's portrait (its photos come from ABOUT_PAGE_QUERY). */
+export const ABOUT_TEXT_QUERY = defineQuery(`
+  *[_id == "aboutPage"][0] { portrait, introStatement, founderLabel, bio, approachStatement, closingLines }
+`);
+
+/** Inquiry page words, form choices and its optional photos. */
+export const INQUIRE_PAGE_QUERY = defineQuery(`
+  *[_id == "inquirePage"][0] {
+    headingLines, intro, replyNote,
+    roleOptions, eventTypeOptions, coverageOptions, heardFromOptions,
+    photos[]{ asset, crop, hotspot }
+  }
+`);
+
+/** Privacy policy or Terms & conditions, by document id. */
+export const LEGAL_PAGE_QUERY = defineQuery(`
+  *[_id == $id][0] { intro, lastUpdated, sections[]{ title, body } }
+`);
+
+/** Text of the "page not found" page. */
+export const NOT_FOUND_QUERY = defineQuery(`
+  *[_id == "notFoundPage"][0] { heading, message, buttonLabel }
+`);
+
+/** Titles, descriptions and the share image for Google and link previews. */
+export const SEO_QUERY = defineQuery(`
+  *[_id == "seoSettings"][0] { siteDescription, shareImage, about, testimonials, faq, inquire, privacy, terms }
 `);

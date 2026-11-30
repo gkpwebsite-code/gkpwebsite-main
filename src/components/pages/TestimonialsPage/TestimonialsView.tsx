@@ -142,9 +142,15 @@ export default function TestimonialsView({
           <p className={LEGEND}>Testimonials</p>
         </Reveal>
         <h1 className="mt-6 font-display text-[22vw] leading-[0.85] tracking-[-0.03em] md:text-[13vw]">
-          {["Kind", "words."].map((line, index) => (
+          {content.headingLines.map((line, index, lines) => (
             <Reveal key={line} delay={100 + index * 140}>
-              <span className={cn("block", index === 1 && "pl-[0.9em] italic")}>
+              <span
+                className={cn(
+                  "block",
+                  index > 0 && "pl-[0.9em]",
+                  index > 0 && index === lines.length - 1 && "italic",
+                )}
+              >
                 {line}
               </span>
             </Reveal>
@@ -178,10 +184,14 @@ export default function TestimonialsView({
         )}
       >
         <h2 className="font-display text-[15vw] leading-[0.9] tracking-[-0.02em] md:text-[9vw]">
-          {["Your story", "could be next."].map((line, index) => (
+          {content.closingLines.map((line, index, lines) => (
             <Reveal key={line} delay={index * 140}>
               <span
-                className={cn("block", index === 1 && "italic md:pl-[12vw]")}
+                className={cn(
+                  "block",
+                  index > 0 && "md:pl-[12vw]",
+                  index > 0 && index === lines.length - 1 && "italic",
+                )}
               >
                 {line}
               </span>

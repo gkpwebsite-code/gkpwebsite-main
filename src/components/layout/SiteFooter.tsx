@@ -87,9 +87,14 @@ export default function SiteFooter() {
               Inquire
             </p>
             <h2 className="mt-5 font-display text-[2.75rem] leading-[0.95] md:mt-6 md:text-[min(6vw,9svh)]">
-              Let&rsquo;s tell
-              <br />
-              <em className="italic">your story.</em>
+              {contact.footerHeading.map((line, index, lines) => {
+                const last = index > 0 && index === lines.length - 1;
+                return (
+                  <span key={index} className="block">
+                    {last ? <em className="italic">{line}</em> : line}
+                  </span>
+                );
+              })}
             </h2>
             {pathname !== ROUTES.CONTACT && (
               <Link

@@ -22,6 +22,7 @@ const FIELD_LIMITS: Record<string, number> = {
   covers: 4,
   heroImages: 5,
   reelImages: 5,
+  photos: 8,
 };
 
 function fieldLimit(path: ArrayOfObjectsInputProps["path"]) {

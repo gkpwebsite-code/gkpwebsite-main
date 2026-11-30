@@ -1,6 +1,7 @@
 import Link from "next/link";
 import RollingWord from "@/components/common/RollingWord";
 import { ROUTES } from "@/lib/constants";
+import type { NotFoundContent } from "@/lib/site-content";
 
 /**
  * Faint "( 404 )" markers framing the message. No bottom-left one: the fixed GK monogram
@@ -15,7 +16,11 @@ const MARKERS = [
   "bottom-0 right-0",
 ] as const;
 
-export default function NotFoundView() {
+export default function NotFoundView({
+  content,
+}: {
+  content: NotFoundContent;
+}) {
   return (
     <section className="relative flex min-h-svh items-center justify-center bg-canvas px-6 py-28 text-ink md:px-24 md:py-32">
       {/* Inset so the markers clear the fixed logo, side labels and corner controls. */}
@@ -38,20 +43,22 @@ export default function NotFoundView() {
           ( 404 )
         </p>
         <h1 className="font-logo text-[clamp(3.25rem,11vw,9.5rem)] leading-[0.88] font-bold tracking-[-0.035em] uppercase">
-          Nothing
-          <br />
-          found
+          {/* One word per line, stacked big. */}
+          {content.heading.split(" ").map((word, index) => (
+            <span key={index} className="block">
+              {word}
+            </span>
+          ))}
         </h1>
         <p className="mt-8 max-w-[26rem] font-logo-sub text-[0.6875rem] leading-[1.7] tracking-[0.12em] text-muted uppercase md:mt-10 md:text-xs">
-          This page doesn&rsquo;t exist. The link may be old, or the address may
-          have a typo.
+          {content.message}
         </p>
         <Link
           href={ROUTES.HOME}
-          aria-label="Back to photos"
+          aria-label={content.buttonLabel}
           className="group mt-12 border-b border-ink pb-1.5 font-logo text-sm font-bold tracking-[0.04em] uppercase md:mt-16 md:text-base"
         >
-          <RollingWord text="Back to photos" />
+          <RollingWord text={content.buttonLabel} />
         </Link>
       </div>
     </section>

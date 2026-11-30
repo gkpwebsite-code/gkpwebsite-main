@@ -15,9 +15,14 @@ const id = projectId || "placeholder";
  */
 const SINGLETONS = new Set([
   "aboutPage",
+  "inquirePage",
   "testimonialsPage",
   "faqPage",
+  "privacyPage",
+  "termsPage",
+  "notFoundPage",
   "siteSettings",
+  "seoSettings",
 ]);
 
 /** A menu entry that opens the one document of this type directly. */
@@ -46,10 +51,15 @@ export default defineConfig({
               .icon(HeartIcon),
             S.divider().title("Pages"),
             singleton(S, "aboutPage", "About page"),
+            singleton(S, "inquirePage", "Inquiry page"),
             singleton(S, "testimonialsPage", "Testimonials"),
             singleton(S, "faqPage", "FAQ"),
+            singleton(S, "privacyPage", "Privacy policy"),
+            singleton(S, "termsPage", "Terms & conditions"),
+            singleton(S, "notFoundPage", "Page not found (404)"),
             S.divider().title("Everywhere on the site"),
-            singleton(S, "siteSettings", "Contact & social links"),
+            singleton(S, "siteSettings", "Contact, social & footer"),
+            singleton(S, "seoSettings", "Google & sharing"),
           ]),
     }),
   ],

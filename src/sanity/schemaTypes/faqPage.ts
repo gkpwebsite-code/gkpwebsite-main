@@ -1,5 +1,6 @@
 import { HelpCircleIcon } from "@sanity/icons/HelpCircle";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { ITALICS_TIP } from "./fields";
 
 export const FAQ_PAGE_ID = "faqPage";
 
@@ -10,6 +11,25 @@ export const faqPage = defineType({
   type: "document",
   icon: HelpCircleIcon,
   fields: [
+    defineField({
+      name: "eyebrow",
+      title: "Small label",
+      type: "string",
+      description: "The small label above the heading, e.g. Good to know.",
+    }),
+    defineField({
+      name: "heading",
+      title: "Heading",
+      type: "string",
+      description: `The big heading, e.g. Questions, *answered*. ${ITALICS_TIP}`,
+    }),
+    defineField({
+      name: "intro",
+      title: "Intro line",
+      type: "text",
+      rows: 2,
+      description: "The short line under the heading.",
+    }),
     defineField({
       name: "questions",
       title: "Questions",

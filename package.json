@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "seed:couples": "node scripts/seed-couples.mjs",
-    "seed:content": "node scripts/seed-site-content.mjs"
+    "seed:content": "node scripts/seed-site-content.mjs",
+    "seed:pages": "node scripts/seed-page-text.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

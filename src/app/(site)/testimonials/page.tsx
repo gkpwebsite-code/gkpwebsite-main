@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import TestimonialsView from "@/components/pages/TestimonialsPage/TestimonialsView";
-import { getTestimonials } from "@/lib/site-content";
+import { getSeo, getTestimonials } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Testimonials",
-  description:
-    "Couples photographed by Gautam Khullar Photography, in their own words.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return (await getSeo()).page("testimonials");
+}
 
 export default async function Page() {
   return <TestimonialsView content={await getTestimonials()} />;

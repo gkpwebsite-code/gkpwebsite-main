@@ -2,30 +2,27 @@ import Link from "next/link";
 import { Question } from "@/components/pages/InquirePage/InquireFaq";
 import { LEGEND } from "@/components/pages/InquirePage/InquireFields";
 import { ROUTES } from "@/lib/constants";
-import type { FaqEntry } from "@/lib/site-content";
+import type { FaqContent } from "@/lib/site-content";
+import { withItalics } from "@/lib/withItalics";
 
 /** A short list of the questions couples ask most, each opening to its answer. */
-export default function FaqView({
-  questions,
-}: {
-  questions: readonly FaqEntry[];
-}) {
+export default function FaqView({ content }: { content: FaqContent }) {
   return (
     <article className="px-3 pt-32 pr-10 pb-24 md:px-[5vw] md:pt-40 md:pr-24 md:pb-32">
       <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16">
         <header className="md:sticky md:top-40 md:self-start">
-          <p className={LEGEND}>Good to know</p>
+          <p className={LEGEND}>{content.eyebrow}</p>
           <h1 className="mt-6 font-display text-[3.5rem] leading-[0.95] md:text-[min(6vw,12svh)]">
-            Questions, <span className="italic">answered</span>
+            {withItalics(content.heading)}
           </h1>
           <p className="mt-8 max-w-sm font-display text-xl leading-snug text-ink/75 md:text-2xl">
-            The things couples ask us most. Anything else, just write.
+            {content.intro}
           </p>
         </header>
 
         <div>
           <div className="border-t border-ink/15">
-            {questions.map((item) => (
+            {content.questions.map((item) => (
               <Question key={item.question} {...item} />
             ))}
           </div>
