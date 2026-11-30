@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GalleryImage } from "@/lib/constants";
 import { pauseScroll, resumeScroll } from "@/lib/lenis";
 import { SIDE_LABEL } from "@/lib/sideLabel";
@@ -17,6 +17,10 @@ type GalleryLightboxProps = {
 };
 
 const HIDE_SCROLLBAR = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+/** Photos either side of the one showing that are kept loaded, so a swipe never lands on a blank. */
+const PRELOAD_AROUND = 2;
+/** Quiet time after the last scroll movement before a swipe counts as settled. */
+const SETTLE_MS = 120;
 
 /** Phone-only full-screen viewer: swipe between photos, or jump via the thumbnail strip. */
 export default function GalleryLightbox({
@@ -29,6 +33,8 @@ export default function GalleryLightbox({
   const slidesRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(0);
+  // The photo in view, kept in state only so its neighbours switch to loading straight away.
+  const [center, setCenter] = useState(openAt ?? 0);
 
   useEffect(() => {
     const slides = slidesRef.current;
@@ -39,12 +45,22 @@ export default function GalleryLightbox({
     pauseScroll();
     root.style.overflow = "hidden";
 
+    // Film clips on the page underneath would keep decoding while you swipe: pause them, and
+    // resume the ones that were playing when the viewer closes.
+    const playingClips = Array.from(
+      document.querySelectorAll<HTMLVideoElement>(
+        "[data-gallery-reveal] video",
+      ),
+    ).filter((video) => !video.paused);
+    playingClips.forEach((video) => video.pause());
+
     // Active thumbnail is marked straight on the DOM so swiping never re-renders the photos.
     let current = -1;
     const select = (index: number, smooth: boolean) => {
       if (index === current) return;
       current = index;
       activeRef.current = index;
+      setCenter(index);
       const thumbList = Array.from(
         thumbs.children as HTMLCollectionOf<HTMLElement>,
       );
@@ -62,8 +78,16 @@ export default function GalleryLightbox({
     slides.scrollLeft = openAt * slides.clientWidth;
     select(openAt, false);
 
-    const onScroll = () =>
-      select(Math.round(slides.scrollLeft / slides.clientWidth), true);
+    // Waits until the swipe settles before updating the thumbnails, so the strip never starts
+    // its own smooth scroll in the middle of a finger swipe.
+    let settleTimer = 0;
+    const onScroll = () => {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(
+        () => select(Math.round(slides.scrollLeft / slides.clientWidth), true),
+        SETTLE_MS,
+      );
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose(activeRef.current);
     };
@@ -71,10 +95,12 @@ export default function GalleryLightbox({
     window.addEventListener("keydown", onKey);
 
     return () => {
+      window.clearTimeout(settleTimer);
       slides.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
       root.style.overflow = "";
       resumeScroll();
+      playingClips.forEach((video) => video.play().catch(() => {}));
     };
   }, [openAt, onClose]);
 
@@ -111,6 +137,13 @@ export default function GalleryLightbox({
               fill
               quality={90}
               sizes="100vw"
+              // The photo showing and its neighbours load now; the rest wait their turn.
+              loading={
+                open && Math.abs(index - center) <= PRELOAD_AROUND
+                  ? "eager"
+                  : "lazy"
+              }
+              fetchPriority={open && index === center ? "high" : "auto"}
               className="object-contain"
             />
           </div>

@@ -6,6 +6,14 @@ import { useLenis } from "@/lib/lenis";
 
 /** How long the visitor must be still before the page starts drifting. */
 const IDLE_MS = 15000;
+/**
+ * Phones wait longer: someone holding the phone still to look at a photo shouldn't have the
+ * page move under them.
+ */
+const PHONE_IDLE_MS = 25000;
+const PHONE_QUERY = "(max-width: 47.99rem)";
+const idleDelay = () =>
+  window.matchMedia(PHONE_QUERY).matches ? PHONE_IDLE_MS : IDLE_MS;
 /** Drift speed in px per second — about what Bottega 53's grid moves at on desktop. */
 const SPEED_PX_S = 60;
 /** Eases up to full speed instead of lurching into motion. */
@@ -93,13 +101,13 @@ export function useIdleAutoScroll(enabled: boolean) {
     const onActivity = () => {
       stop();
       window.clearTimeout(idleTimer);
-      idleTimer = window.setTimeout(start, IDLE_MS);
+      idleTimer = window.setTimeout(start, idleDelay());
     };
 
     ACTIVITY_EVENTS.forEach((type) =>
       window.addEventListener(type, onActivity, { passive: true }),
     );
-    idleTimer = window.setTimeout(start, IDLE_MS);
+    idleTimer = window.setTimeout(start, idleDelay());
 
     return () => {
       stop();

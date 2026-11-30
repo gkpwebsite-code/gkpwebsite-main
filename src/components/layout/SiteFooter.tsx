@@ -109,11 +109,22 @@ export default function SiteFooter() {
 
           {/* Phones: contact full width, studio and follow side by side, explore as one wrapping row. Desktop: two pairs beside the invitation. */}
           <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 md:col-span-7 md:mt-0 md:gap-y-10">
-            <div className="col-span-2 md:col-span-1">
+            {/* A size container, so the email can scale itself to whatever width this column has. */}
+            {/* Full width until wide screens, where half the column is enough for the email. */}
+            <div className="@container col-span-2 xl:col-span-1">
               <span className={LABEL}>Contact</span>
+              {/*
+               * Never split mid-word: the email stays on one line and its type shrinks just
+               * enough to fit (the uppercase address is about 23.5× as wide as its font size).
+               */}
               <a
                 href={`mailto:${contact.email}`}
-                className={cn(VALUE, UNDERLINE, "break-all uppercase")}
+                className={cn(
+                  VALUE,
+                  UNDERLINE,
+                  "whitespace-nowrap uppercase",
+                  "text-[length:min(1rem,calc(100cqw/24))] md:text-[length:min(1.125rem,calc(100cqw/24))]",
+                )}
               >
                 {contact.email}
               </a>
