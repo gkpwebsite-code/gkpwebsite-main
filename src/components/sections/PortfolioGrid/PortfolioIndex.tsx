@@ -52,6 +52,12 @@ export default function PortfolioIndex({
 
   return (
     <div className="min-h-svh px-3 pt-32 pr-12 pb-48 md:px-[5vw] md:pt-40 md:pr-28">
+      {/* Phones: rows fade out before passing under the GK monogram and CONTACT label. */}
+      <div
+        aria-hidden="true"
+        data-index-fade
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-36 bg-linear-to-t from-canvas via-canvas/85 to-transparent md:hidden"
+      />
       <p className="flex justify-between font-logo-sub text-[0.6875rem] leading-none tracking-[0.14em] text-ink/45 uppercase md:text-xs">
         <span>Index &mdash; {galleries.length} stories</span>
         <span className="hidden md:block">Place</span>

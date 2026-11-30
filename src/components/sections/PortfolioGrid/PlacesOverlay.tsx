@@ -89,6 +89,11 @@ export default function PlacesOverlay({
         </div>
       )}
 
+      {/* Phones: rows fade out before passing under the GK monogram and CONTACT label. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-36 bg-linear-to-t from-ink via-ink/85 to-transparent md:hidden"
+      />
       <div
         data-lenis-prevent
         className="relative h-full overflow-y-auto overscroll-contain px-3 pt-32 pr-12 pb-48 md:px-[5vw] md:pt-40 md:pr-28"

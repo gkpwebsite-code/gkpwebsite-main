@@ -132,7 +132,8 @@ export default function InquirePhone({ error }: { error?: string }) {
             }}
             placeholder="Search country or code"
             aria-label="Search country or code"
-            className="w-full rounded-full border border-ink/15 bg-transparent px-4 py-2.5 font-logo-sub text-xs tracking-[0.08em] uppercase outline-none placeholder:text-ink/35 focus:border-ink/50"
+            // 16px on phones: iPhones zoom the whole page into any field with smaller text.
+            className="w-full rounded-full border border-ink/15 bg-transparent px-4 py-2.5 font-logo-sub text-base tracking-[0.08em] uppercase outline-none placeholder:text-ink/35 focus:border-ink/50 md:text-xs"
           />
           <ul
             role="listbox"

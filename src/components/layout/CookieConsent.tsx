@@ -44,13 +44,15 @@ export default function CookieConsent() {
       aria-hidden={!visible}
       inert={!visible}
       data-visible={visible ? "" : undefined}
-      className="pointer-events-none fixed right-12 bottom-6 left-3 z-[45] translate-y-6 rounded-[1.75rem] bg-paper p-6 text-ink opacity-0 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 sm:left-auto sm:w-[26rem] md:right-20 md:bottom-12 md:p-8 lg:right-24"
+      // Phones: a compact card lifted above the bottom row, so the GK monogram (and gallery
+      // counter) on the left and the vertical CONTACT label on the right stay uncovered.
+      className="pointer-events-none fixed right-12 bottom-[6.75rem] left-3 z-[45] translate-y-6 rounded-2xl bg-paper px-4 py-3.5 text-ink opacity-0 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 sm:left-auto sm:w-[26rem] md:right-20 md:bottom-12 md:rounded-[1.75rem] md:p-8 lg:right-24"
     >
-      <h2 className="font-logo text-lg leading-none font-bold tracking-[-0.01em] uppercase md:text-xl">
+      <h2 className="font-logo text-sm leading-none font-bold tracking-[-0.01em] uppercase md:text-xl">
         Cookie &amp; privacy
       </h2>
-      <div className="mt-4 flex items-end justify-between gap-6 md:mt-5">
-        <p className="font-logo-sub text-[0.6875rem] leading-relaxed tracking-[0.06em] text-ink/45 uppercase md:text-xs">
+      <div className="mt-2 flex items-end justify-between gap-4 md:mt-5 md:gap-6">
+        <p className="font-logo-sub text-[0.625rem] leading-snug tracking-[0.06em] text-ink/45 uppercase md:text-xs md:leading-relaxed">
           This website uses cookies to ensure you get the best experience. See
           our{" "}
           <Link
