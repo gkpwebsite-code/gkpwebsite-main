@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { SITE_NAME, type Gallery } from "@/lib/constants";
 import { getGalleries } from "@/lib/galleries";
 import { getSeo } from "@/lib/site-content";
@@ -8,7 +9,7 @@ import { getSeo } from "@/lib/site-content";
 /** The picture shown when the site is shared (WhatsApp, Instagram, Facebook, iMessage…). */
 export const alt = `${SITE_NAME} — wedding photography`;
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 /**
  * Built fresh on every request, so each new share can show a different pair of couples.
@@ -43,19 +44,37 @@ async function coverSource(src: string) {
   return `data:image/jpeg;base64,${file}`;
 }
 
+/**
+ * WhatsApp skips preview images much over ~300 KB, so the card is sent as a light JPEG rather
+ * than the PNG ImageResponse makes (about 1 MB).
+ */
+async function asJpeg(image: ImageResponse) {
+  const png = Buffer.from(await image.arrayBuffer());
+  const jpeg = await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Cache-Control":
+        "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+    },
+  });
+}
+
 export default async function Image() {
   // A share image chosen in Sanity (“Google & sharing”) replaces the generated one.
   const { shareImage } = await getSeo();
   if (shareImage) {
-    return new ImageResponse(
-      <img
-        src={shareImage}
-        alt=""
-        width={size.width}
-        height={size.height}
-        style={{ objectFit: "cover" }}
-      />,
-      size,
+    return asJpeg(
+      new ImageResponse(
+        <img
+          src={shareImage}
+          alt=""
+          width={size.width}
+          height={size.height}
+          style={{ objectFit: "cover" }}
+        />,
+        size,
+      ),
     );
   }
 
@@ -91,63 +110,65 @@ export default async function Image() {
       <div style={{ width: SIDE, height: size.height, display: "flex" }} />
     );
 
-  return new ImageResponse(
-    <div
-      style={{
-        display: "flex",
-        width: "100%",
-        height: "100%",
-        background: "#FFFFFF",
-      }}
-    >
-      {photo(photos[0])}
+  return asJpeg(
+    new ImageResponse(
       <div
         style={{
           display: "flex",
-          flex: 1,
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          color: INK,
+          width: "100%",
+          height: "100%",
+          background: "#FFFFFF",
         }}
       >
-        <img
-          src={`data:image/png;base64,${monogram}`}
-          alt=""
-          width={114}
-          height={120}
-        />
+        {photo(photos[0])}
         <div
           style={{
-            marginTop: 38,
-            fontFamily: "Logo",
-            fontSize: 42,
-            lineHeight: 1,
-            letterSpacing: "-0.01em",
+            display: "flex",
+            flex: 1,
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            color: INK,
           }}
         >
-          GAUTAM KHULLAR
+          <img
+            src={`data:image/png;base64,${monogram}`}
+            alt=""
+            width={114}
+            height={120}
+          />
+          <div
+            style={{
+              marginTop: 38,
+              fontFamily: "Logo",
+              fontSize: 42,
+              lineHeight: 1,
+              letterSpacing: "-0.01em",
+            }}
+          >
+            GAUTAM KHULLAR
+          </div>
+          <div
+            style={{
+              marginTop: 12,
+              fontFamily: "LogoSub",
+              fontSize: 13,
+              letterSpacing: "0.48em",
+              paddingLeft: "0.48em",
+            }}
+          >
+            PHOTOGRAPHY
+          </div>
         </div>
-        <div
-          style={{
-            marginTop: 12,
-            fontFamily: "LogoSub",
-            fontSize: 13,
-            letterSpacing: "0.48em",
-            paddingLeft: "0.48em",
-          }}
-        >
-          PHOTOGRAPHY
-        </div>
-      </div>
-      {photo(photos[1])}
-    </div>,
-    {
-      ...size,
-      fonts: [
-        { name: "Logo", data: logoFont, weight: 700, style: "normal" },
-        { name: "LogoSub", data: subFont, weight: 400, style: "normal" },
-      ],
-    },
+        {photo(photos[1])}
+      </div>,
+      {
+        ...size,
+        fonts: [
+          { name: "Logo", data: logoFont, weight: 700, style: "normal" },
+          { name: "LogoSub", data: subFont, weight: 400, style: "normal" },
+        ],
+      },
+    ),
   );
 }
