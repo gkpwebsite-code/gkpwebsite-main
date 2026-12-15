@@ -11,6 +11,7 @@ import { useReveal } from "@/lib/useReveal";
 import { cn } from "@/lib/utils";
 import AboutHero from "./AboutHero";
 import ExpandingImage, { type ReelFrame } from "./ExpandingImage";
+import Honours from "./Honours";
 import LitStatement from "./LitStatement";
 import { useScrollProgress } from "./useScrollProgress";
 
@@ -165,6 +166,9 @@ export default function AboutView({
       </section>
 
       {reel.length > 0 && <ExpandingImage frames={reel} />}
+
+      {/* Honours: the awards as badges. */}
+      <Honours awards={text.awards} className={GUTTER} />
 
       {/* Closing line and the way in. */}
       <section

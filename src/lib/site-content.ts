@@ -4,6 +4,7 @@ import { galleryHref, GALLERIES, type Gallery } from "@/lib/constants";
 import { FAQ } from "@/lib/faq";
 import { INQUIRY_OPTIONS } from "@/lib/inquiry";
 import {
+  ABOUT_AWARDS,
   ABOUT_TEXT,
   FAQ_TEXT,
   INQUIRE_TEXT,
@@ -114,7 +115,15 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
 
 /* -------------------------------- About page -------------------------------- */
 
+export type AboutAward = {
+  title: string;
+  from?: string;
+  badge?: string;
+  href?: string;
+};
+
 export type AboutText = {
+  awards: AboutAward[];
   portrait: string;
   introStatement: string;
   founderLabel: string;
@@ -130,11 +139,32 @@ type SanityAboutText = {
   bio?: (string | null)[] | null;
   approachStatement?: string | null;
   closingLines?: (string | null)[] | null;
+  awards?:
+    | {
+        title?: string | null;
+        from?: string | null;
+        badge?: SanityImageRef;
+        href?: string | null;
+      }[]
+    | null;
 };
 
 export async function getAboutText(): Promise<AboutText> {
   const doc = await fetchOrNull<SanityAboutText>(ABOUT_TEXT_QUERY);
+  const awards = (doc?.awards ?? []).flatMap((award) =>
+    award.title
+      ? [
+          {
+            title: award.title,
+            from: award.from ?? undefined,
+            badge: imageUrl(award.badge ?? null, 600) ?? undefined,
+            href: award.href ?? undefined,
+          },
+        ]
+      : [],
+  );
   return {
+    awards: awards.length > 0 ? awards : ABOUT_AWARDS,
     portrait: imageUrl(doc?.portrait ?? null, 1600) ?? ABOUT_TEXT.portrait,
     introStatement: pick(doc?.introStatement, ABOUT_TEXT.introStatement),
     founderLabel: pick(doc?.founderLabel, ABOUT_TEXT.founderLabel),
