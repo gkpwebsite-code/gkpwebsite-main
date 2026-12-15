@@ -72,11 +72,11 @@ export default function Honours({
       <Reveal>
         <h2 className={cn(LEGEND, "text-center")}>Honours</h2>
       </Reveal>
-      <ul className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-center gap-x-[8vw] gap-y-12 text-center md:mt-16 md:gap-x-[5vw]">
+      <ul className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-center gap-x-[5vw] gap-y-12 text-center md:mt-16 md:gap-x-[5vw]">
         {awards.map((award, index) => (
           <li
             key={`${award.from}-${award.title}`}
-            className="w-[36vw] md:w-[min(16vw,14rem)]"
+            className="w-[34vw] md:w-[min(16vw,14rem)]"
           >
             <Reveal delay={index * 110}>
               <Award award={award} />

@@ -5,8 +5,16 @@ export const SITE_SHORT_NAME = "Gautam Khullar";
 export const SITE_TAGLINE = "Wedding Photography";
 export const SITE_DESCRIPTION =
   "Editorial wedding photography — cinematic storytelling, light, and lasting stories.";
+/**
+ * The site's public address, used for share images, the sitemap and links in emails. Set
+ * NEXT_PUBLIC_SITE_URL once the real domain is live; until then Vercel's own production address
+ * is used, so link previews (WhatsApp, iMessage…) always point somewhere reachable.
+ */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 
 /* --------------------------------- Routes --------------------------------- */
 

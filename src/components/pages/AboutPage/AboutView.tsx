@@ -20,6 +20,8 @@ const LEGEND =
 const EASE_OUT = "ease-[cubic-bezier(0.16,1,0.3,1)]";
 /** Clears the fixed MENU and CONTACT labels on the right. */
 const GUTTER = "px-3 pr-12 md:px-[5vw] md:pr-28";
+/** For centred text on phones: an even margin both sides, so it sits truly in the middle. */
+const CENTRED = "pl-12 text-center md:pl-[5vw]";
 
 /** When no full-screen photos are chosen in Sanity: this many random couples. */
 const RANDOM_REEL_SIZE = 4;
@@ -114,7 +116,11 @@ export default function AboutView({
 
       {/* The idea behind the studio, lit word by word as it passes. */}
       <section
-        className={cn(GUTTER, "pt-20 pb-12 text-center md:pt-28 md:pb-16")}
+        className={cn(
+          GUTTER,
+          CENTRED,
+          "pt-20 pb-12 md:pt-28 md:pb-16 md:pl-28",
+        )}
       >
         <Reveal>
           <p className={LEGEND}>Gautam Khullar Photography</p>
@@ -129,11 +135,12 @@ export default function AboutView({
       <section
         className={cn(
           GUTTER,
-          "grid gap-10 pt-4 md:grid-cols-[0.9fr_1fr] md:gap-[6vw] md:pt-0",
+          // Phones: an even 40px each side (clear of MENU / CONTACT), so the portrait sits centred.
+          "grid gap-10 px-10 pt-4 md:grid-cols-[0.9fr_1fr] md:gap-[6vw] md:px-[5vw] md:pt-0 md:pr-28",
         )}
       >
         <Portrait src={text.portrait} />
-        <div className="md:py-[12svh]">
+        <div className="px-2 text-center md:px-0 md:py-[12svh] md:text-left">
           <Reveal>
             <p className={LEGEND}>{text.founderLabel}</p>
             <h2 className="mt-5 font-display text-6xl leading-[0.95] md:text-8xl">
@@ -145,14 +152,14 @@ export default function AboutView({
           <div className="mt-10 space-y-6 md:mt-12">
             {text.bio.map((paragraph, index) => (
               <Reveal key={index} delay={index * 80}>
-                <p className="max-w-xl font-display text-xl leading-relaxed text-ink/75 md:text-2xl md:leading-relaxed">
+                <p className="mx-auto max-w-xl font-display text-xl leading-relaxed text-ink/75 md:text-2xl md:leading-relaxed">
                   {paragraph}
                 </p>
               </Reveal>
             ))}
           </div>
           <Reveal className="mt-10">
-            <p className="font-script text-5xl text-ink/80 md:text-6xl">
+            <p className="px-[0.3em] font-script text-5xl text-ink/80 md:px-0 md:text-6xl">
               Gautam
             </p>
           </Reveal>
@@ -160,15 +167,20 @@ export default function AboutView({
       </section>
 
       {/* The approach, lit word by word as it passes. */}
-      <section className={cn(GUTTER, "py-20 md:py-[14svh]")}>
+      <section
+        className={cn(GUTTER, CENTRED, "py-20 md:py-[14svh] md:text-left")}
+      >
         <p className={cn(LEGEND, "mb-8 md:mb-10")}>Our approach</p>
-        <LitStatement text={text.approachStatement} />
+        <LitStatement
+          className="mx-auto md:mx-0"
+          text={text.approachStatement}
+        />
       </section>
 
       {reel.length > 0 && <ExpandingImage frames={reel} />}
 
       {/* Honours: the awards as badges. */}
-      <Honours awards={text.awards} className={GUTTER} />
+      <Honours awards={text.awards} className={cn(GUTTER, "pl-12 md:pl-28")} />
 
       {/* Closing line and the way in. */}
       <section
