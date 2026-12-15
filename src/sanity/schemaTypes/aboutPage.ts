@@ -27,6 +27,7 @@ export const aboutPage = defineType({
   groups: [
     { name: "photos", title: "Photos", default: true },
     { name: "words", title: "Words" },
+    { name: "honours", title: "Awards" },
   ],
   fields: [
     defineField({
@@ -115,6 +116,53 @@ export const aboutPage = defineType({
       'The big closing lines at the bottom of the page (now "Your story, / told the way / it felt.").',
       "words",
     ),
+    defineField({
+      name: "awards",
+      title: "Awards",
+      type: "array",
+      group: "honours",
+      description:
+        "Shown as a row of badges near the end of the page, in this order. Add the award's own badge if it has one; without one, a simple seal is drawn from the words. Leave empty to show the three Wezoree awards.",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "award",
+          fields: [
+            defineField({
+              name: "title",
+              title: "Award",
+              type: "string",
+              description:
+                'Shown under the badge, e.g. "Best Wedding Photographers in India 2026".',
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "from",
+              title: "Given by",
+              type: "string",
+              description:
+                'e.g. "Wezoree". Drawn on the seal when there is no badge.',
+            }),
+            defineField({
+              name: "badge",
+              title: "Badge",
+              type: "image",
+              description:
+                "Optional. The award's own badge, ideally a PNG on a transparent background, shown whole.",
+            }),
+            defineField({
+              name: "href",
+              title: "Link",
+              type: "url",
+              description: "Optional: where the award can be seen.",
+            }),
+          ],
+          preview: {
+            select: { title: "title", subtitle: "from", media: "badge" },
+          },
+        }),
+      ],
+    }),
   ],
   preview: {
     prepare() {

@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { SITE_NAME } from "@/lib/constants";
+import { SITE_NAME, type Gallery } from "@/lib/constants";
+import { getGalleries } from "@/lib/galleries";
 import { getSeo } from "@/lib/site-content";
 
 /** The picture shown when the site is shared (WhatsApp, Instagram, Facebook, iMessage…). */
@@ -9,8 +10,38 @@ export const alt = `${SITE_NAME} — wedding photography`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Three portfolio covers, pre-shrunk copies kept beside the source so the build stays fast. */
-const PHOTOS = ["nabeihazuberwedding", "annushka-karan", "sharanyavinay"];
+/**
+ * Built fresh on every request, so each new share can show a different pair of couples.
+ * (Chat apps keep a preview for a while once a link has been shared, so a pair changes over
+ * time rather than on every message.)
+ */
+export const dynamic = "force-dynamic";
+
+/** Width of each photo panel; the white centre panel takes the rest. */
+const SIDE = 360;
+const INK = "#0A0A0A";
+
+/** Two different couples at random. */
+function pickTwo(galleries: readonly Gallery[]) {
+  const pool = galleries.filter((gallery) => gallery.cover);
+  const first = Math.floor(Math.random() * pool.length);
+  let second = Math.floor(Math.random() * Math.max(pool.length - 1, 1));
+  if (second >= first) second += 1;
+  return [pool[first], pool[second % pool.length]].filter(Boolean);
+}
+
+/** A cover small enough to render fast: Sanity covers are resized on its CDN, local ones read from disk. */
+async function coverSource(src: string) {
+  if (src.startsWith("https://cdn.sanity.io/")) {
+    const url = new URL(src);
+    url.searchParams.set("w", "720");
+    url.searchParams.set("fm", "jpg");
+    url.searchParams.delete("auto");
+    return url.toString();
+  }
+  const file = await readFile(join(process.cwd(), "public", src), "base64");
+  return `data:image/jpeg;base64,${file}`;
+}
 
 export default async function Image() {
   // A share image chosen in Sanity (“Google & sharing”) replaces the generated one.
@@ -28,60 +59,69 @@ export default async function Image() {
     );
   }
 
+  /*
+   * White card: a couple on each side, and in the white panel between them the GK monogram
+   * above GAUTAM KHULLAR / PHOTOGRAPHY.
+   */
   const root = process.cwd();
-  const [logoFont, subFont, ...photos] = await Promise.all([
+  const [logoFont, subFont, monogram, couples] = await Promise.all([
     readFile(
       join(root, "public/fonts/forma-djr-micro/forma-djr-micro-bold.otf"),
     ),
     readFile(
       join(root, "public/fonts/forma-djr-banner/forma-djr-banner-regular.otf"),
     ),
-    ...PHOTOS.map((name) =>
-      readFile(join(root, `src/assets/og/${name}.jpg`), "base64"),
-    ),
+    readFile(join(root, "src/assets/og/gk-monogram-ink.png"), "base64"),
+    getGalleries().then(pickTwo),
   ]);
+  const photos = await Promise.all(
+    couples.map((couple) => coverSource(couple.cover)),
+  );
+
+  const photo = (src: string | undefined) =>
+    src ? (
+      <img
+        src={src}
+        alt=""
+        width={SIDE}
+        height={size.height}
+        style={{ objectFit: "cover" }}
+      />
+    ) : (
+      <div style={{ width: SIDE, height: size.height, display: "flex" }} />
+    );
 
   return new ImageResponse(
     <div
       style={{
-        position: "relative",
         display: "flex",
         width: "100%",
         height: "100%",
-        background: "#0A0A0A",
+        background: "#FFFFFF",
       }}
     >
-      {photos.map((photo, i) => (
-        <img
-          key={i}
-          src={`data:image/jpeg;base64,${photo}`}
-          alt=""
-          width={400}
-          height={630}
-          style={{ objectFit: "cover" }}
-        />
-      ))}
+      {photo(photos[0])}
       <div
         style={{
-          // The image renderer has no `inset` shorthand, so pin all four edges explicitly.
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: size.width,
-          height: size.height,
           display: "flex",
+          flex: 1,
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background:
-            "linear-gradient(180deg, rgba(10,10,10,0.25) 0%, rgba(10,10,10,0.55) 100%)",
-          color: "#FFFFFF",
+          color: INK,
         }}
       >
+        <img
+          src={`data:image/png;base64,${monogram}`}
+          alt=""
+          width={114}
+          height={120}
+        />
         <div
           style={{
+            marginTop: 38,
             fontFamily: "Logo",
-            fontSize: 80,
+            fontSize: 42,
             lineHeight: 1,
             letterSpacing: "-0.01em",
           }}
@@ -90,16 +130,17 @@ export default async function Image() {
         </div>
         <div
           style={{
-            marginTop: 18,
+            marginTop: 12,
             fontFamily: "LogoSub",
-            fontSize: 24,
-            letterSpacing: "0.42em",
-            paddingLeft: "0.42em",
+            fontSize: 13,
+            letterSpacing: "0.48em",
+            paddingLeft: "0.48em",
           }}
         >
           PHOTOGRAPHY
         </div>
       </div>
+      {photo(photos[1])}
     </div>,
     {
       ...size,

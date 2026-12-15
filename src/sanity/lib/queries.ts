@@ -72,7 +72,10 @@ export const COUPLE_SLUGS_QUERY = defineQuery(`
 
 /** About page words and Gautam's portrait (its photos come from ABOUT_PAGE_QUERY). */
 export const ABOUT_TEXT_QUERY = defineQuery(`
-  *[_id == "aboutPage"][0] { portrait, introStatement, founderLabel, bio, approachStatement, closingLines }
+  *[_id == "aboutPage"][0] {
+    portrait, introStatement, founderLabel, bio, approachStatement, closingLines,
+    awards[]{ title, from, badge, href }
+  }
 `);
 
 /** Inquiry page words, form choices and its optional photos. */

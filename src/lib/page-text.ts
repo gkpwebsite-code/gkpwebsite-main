@@ -4,6 +4,28 @@
  * Safe to import anywhere (no Sanity or server code).
  */
 
+/** Awards shown on the About page until a list is set in Sanity. */
+export const ABOUT_AWARDS = [
+  {
+    title: "Best Wedding Photographers for Hindu Weddings 2026",
+    from: "Wezoree",
+    badge: "/images/awards/wezoree-hindu-weddings-2026.svg",
+    href: "https://wezoree.com/vendors/profile/12360-gautam-khullar/awards/",
+  },
+  {
+    title: "Best Wedding Photographers in India 2026",
+    from: "Wezoree",
+    badge: "/images/awards/wezoree-india-2026.svg",
+    href: "https://wezoree.com/vendors/profile/12360-gautam-khullar/awards/",
+  },
+  {
+    title: "Best Photographers in India 2024",
+    from: "Wezoree",
+    badge: "/images/awards/wezoree-india-2024.svg",
+    href: "https://wezoree.com/vendors/profile/12360-gautam-khullar/awards/",
+  },
+];
+
 export const ABOUT_TEXT = {
   introStatement:
     "A wedding is never just two people. It is two families, a hundred rituals and a thousand *small glances.* We are there for all of it, and give it back to you *as it felt.*",
