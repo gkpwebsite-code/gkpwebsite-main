@@ -45,6 +45,33 @@ function pickRandomReel(couples: AboutPhotos["couples"], random: boolean) {
     );
 }
 
+/**
+ * Gautam's signature, writing itself in left to right as it arrives, at a pen's pace. The clip
+ * reaches past the word on every side, so the script's swashes are never cut.
+ */
+function Signature({ name }: { name: string }) {
+  const [ref, visible] = useReveal<HTMLParagraphElement>(0.6);
+  return (
+    <p
+      ref={ref}
+      aria-label={name}
+      className="mt-10 px-[0.3em] font-script text-5xl text-ink/80 md:px-0 md:text-6xl"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "inline-block transition-[clip-path] delay-200 duration-[2200ms] ease-[cubic-bezier(0.45,0.05,0.35,1)] motion-reduce:transition-none",
+          visible
+            ? "[clip-path:inset(-0.5em_-0.5em_-0.5em_-0.5em)]"
+            : "[clip-path:inset(-0.5em_100%_-0.5em_-0.5em)]",
+        )}
+      >
+        {name}
+      </span>
+    </p>
+  );
+}
+
 /** Gautam's portrait: wipes up into view, then drifts gently against the scroll. */
 function Portrait({ src }: { src: string }) {
   const [ref, visible] = useReveal<HTMLDivElement>(0.2);
@@ -75,7 +102,7 @@ function Portrait({ src }: { src: string }) {
             src={src}
             alt="Gautam Khullar"
             fill
-            sizes="(min-width: 768px) 45vw, 100vw"
+            sizes="(min-width: 768px) 55vw, 100vw"
             className={cn(
               "object-cover grayscale transition-[scale] duration-[2600ms]",
               EASE_OUT,
@@ -140,7 +167,8 @@ export default function AboutView({
         )}
       >
         <Portrait src={text.portrait} />
-        <div className="px-2 text-center md:px-0 md:py-[12svh] md:text-left">
+        {/* One column, one left edge on desktop: name, a hairline, the story, then his signature. */}
+        <div className="mx-auto w-full max-w-xl px-2 text-center md:mx-0 md:flex md:flex-col md:justify-center md:px-0 md:py-[12svh] md:text-left">
           <Reveal>
             <p className={LEGEND}>{text.founderLabel}</p>
             <h2 className="mt-5 font-display text-6xl leading-[0.95] md:text-8xl">
@@ -148,21 +176,26 @@ export default function AboutView({
               <br />
               <span className="italic">Khullar</span>
             </h2>
+            <span
+              aria-hidden="true"
+              className="mx-auto mt-8 block h-px w-14 bg-ink/30 md:mx-0 md:mt-10"
+            />
           </Reveal>
-          <div className="mt-10 space-y-6 md:mt-12">
+          <div className="mt-8 space-y-6 md:mt-10">
             {text.bio.map((paragraph, index) => (
               <Reveal key={index} delay={index * 80}>
-                <p className="mx-auto max-w-xl font-display text-xl leading-relaxed text-ink/75 md:text-2xl md:leading-relaxed">
+                <p
+                  className={cn(
+                    "font-display text-xl leading-relaxed md:text-2xl md:leading-relaxed",
+                    index === 0 ? "text-ink/90" : "text-ink/70",
+                  )}
+                >
                   {paragraph}
                 </p>
               </Reveal>
             ))}
           </div>
-          <Reveal className="mt-10">
-            <p className="px-[0.3em] font-script text-5xl text-ink/80 md:px-0 md:text-6xl">
-              Gautam
-            </p>
-          </Reveal>
+          <Signature name="Gautam" />
         </div>
       </section>
 

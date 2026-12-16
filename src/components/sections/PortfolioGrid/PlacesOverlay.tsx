@@ -5,22 +5,22 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { galleryHref, type Gallery } from "@/lib/constants";
 import { pauseScroll, resumeScroll } from "@/lib/lenis";
-import { cn } from "@/lib/utils";
+import { cn, realPlace } from "@/lib/utils";
 import { placeOf } from "./places";
 
 const EASE = "ease-[cubic-bezier(0.76,0,0.24,1)]";
 
+/** Couples without a real city yet stay off the list until one is filled in. */
 function groupPlaces(galleries: readonly Gallery[]) {
-  return galleries.reduce<{ place: string; couples: Gallery[] }[]>(
-    (places, gallery) => {
+  return galleries
+    .filter((gallery) => realPlace(gallery.city))
+    .reduce<{ place: string; couples: Gallery[] }[]>((places, gallery) => {
       const place = placeOf(gallery);
       const existing = places.find((entry) => entry.place === place);
       if (existing) existing.couples.push(gallery);
       else places.push({ place, couples: [gallery] });
       return places;
-    },
-    [],
-  );
+    }, []);
 }
 
 /** Full-screen list of the places Gautam has photographed; hovering a place brings its wedding up behind the words. */

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { GALLERIES, SITE_SHORT_NAME } from "@/lib/constants";
+import { SITE_SHORT_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const PHOTO_COUNT = 6;
@@ -15,8 +15,9 @@ const HOLD_MS = 5000;
 const WORDMARK_SIZE =
   "pr-10 text-[calc((100vw-3.25rem)/8.4)] md:pr-20 md:text-[calc((100vw-6.25rem)/8.4)]";
 
-function pickCovers() {
-  const covers = GALLERIES.map((gallery) => gallery.cover);
+/** A random handful of the couples' covers. */
+function pickCovers(all: readonly string[]) {
+  const covers = [...all];
   for (let index = covers.length - 1; index > 0; index--) {
     const swap = Math.floor(Math.random() * (index + 1));
     [covers[index], covers[swap]] = [covers[swap], covers[index]];
@@ -28,7 +29,12 @@ function pickCovers() {
  * The studio name as a window onto the portfolio: the photos only show through the letters, on
  * whichever footer colour is active (blend rules under [data-wordmark] in globals.css).
  */
-export default function FooterWordmark() {
+export default function FooterWordmark({
+  covers: allCovers,
+}: {
+  /** Every couple's cover, as edited in Sanity. */
+  covers: readonly string[];
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [covers, setCovers] = useState<string[]>([]);
   const [active, setActive] = useState(0);
@@ -43,7 +49,9 @@ export default function FooterWordmark() {
       ([entry]) => {
         setOnScreen(entry.isIntersecting);
         if (entry.isIntersecting) {
-          setCovers((current) => (current.length ? current : pickCovers()));
+          setCovers((current) =>
+            current.length ? current : pickCovers(allCovers),
+          );
         }
         if (entry.intersectionRatio >= 0.4) root.dataset.inview = "";
       },
@@ -51,7 +59,7 @@ export default function FooterWordmark() {
     );
     observer.observe(root);
     return () => observer.disconnect();
-  }, []);
+  }, [allCovers]);
 
   useEffect(() => {
     if (!onScreen || covers.length < 2) return;
@@ -86,7 +94,7 @@ export default function FooterWordmark() {
             alt=""
             fill
             quality={90}
-            sizes="(min-width: 768px) 70vw, 100vw"
+            sizes="100vw"
             data-active={index === active ? "" : undefined}
             data-previous={index === previous ? "" : undefined}
             className="z-0 scale-110 object-cover opacity-0 transition-[opacity,scale] duration-[2800ms,9000ms] ease-[cubic-bezier(0.45,0,0.55,1)] data-active:z-[2] data-active:scale-100 data-active:opacity-100 data-previous:z-[1] data-previous:scale-100 data-previous:opacity-100"

@@ -27,7 +27,12 @@ const SMALL =
   "font-logo-sub text-[0.6875rem] leading-none tracking-[0.1em] text-footer-text/45 uppercase md:text-[0.75rem] md:tracking-[0.12em]";
 
 /** Every page but a gallery ends with this; galleries close on their next-wedding panel. */
-export default function SiteFooter() {
+export default function SiteFooter({
+  wordmarkCovers,
+}: {
+  /** Couples' cover photos, shown through the closing GAUTAM KHULLAR. */
+  wordmarkCovers: readonly string[];
+}) {
   const pathname = usePathname();
   const footerRef = useRef<HTMLElement>(null);
   const [onScreen, setOnScreen] = useState(false);
@@ -230,7 +235,7 @@ export default function SiteFooter() {
         </div>
       </div>
 
-      <FooterWordmark />
+      <FooterWordmark covers={wordmarkCovers} />
       <FooterPalettePicker visible={onScreen} />
     </footer>
   );

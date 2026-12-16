@@ -13,7 +13,7 @@ import { ROUTES, type Gallery, type GalleryImage } from "@/lib/constants";
 import { allowHorizontalGestures, useLenis } from "@/lib/lenis";
 import { SIDE_LABEL } from "@/lib/sideLabel";
 import { previousPathname } from "@/lib/visit-history";
-import { cn } from "@/lib/utils";
+import { cn, realPlace } from "@/lib/utils";
 import GalleryClip from "./GalleryClip";
 import GalleryFlipIntro, { COVER_SIZES } from "./GalleryFlipIntro";
 import GalleryLightbox from "./GalleryLightbox";
@@ -646,12 +646,16 @@ export default function GalleryView({
               style={{ "--i": 3 } as React.CSSProperties}
               className="absolute inset-x-0 bottom-8 flex flex-col items-center gap-1.5 md:inset-x-auto md:right-10 md:bottom-12 md:items-end"
             >
-              <span className="font-logo text-sm leading-none font-bold tracking-[-0.01em] uppercase md:text-base">
-                {gallery.venue}
-              </span>
-              <span className="font-display text-base leading-none italic md:text-lg">
-                {gallery.city}
-              </span>
+              {realPlace(gallery.venue) && (
+                <span className="font-logo text-sm leading-none font-bold tracking-[-0.01em] uppercase md:text-base">
+                  {realPlace(gallery.venue)}
+                </span>
+              )}
+              {realPlace(gallery.city) && (
+                <span className="font-display text-base leading-none italic md:text-lg">
+                  {realPlace(gallery.city)}
+                </span>
+              )}
             </p>
           </div>
 

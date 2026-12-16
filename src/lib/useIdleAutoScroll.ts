@@ -14,7 +14,10 @@ const PHONE_IDLE_MS = 25000;
 const PHONE_QUERY = "(max-width: 47.99rem)";
 const idleDelay = () =>
   window.matchMedia(PHONE_QUERY).matches ? PHONE_IDLE_MS : IDLE_MS;
-/** Drift speed in px per second — about what Bottega 53's grid moves at on desktop. */
+/**
+ * Drift speed in px per second. Kept deliberately calmer than Bottega 53 (measured ~80 px/s
+ * on desktop, ~116 px/s on phones): a slow drift suits the photographs.
+ */
 const SPEED_PX_S = 60;
 /** Eases up to full speed instead of lurching into motion. */
 const RAMP_S = 1.2;
