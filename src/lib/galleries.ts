@@ -38,13 +38,12 @@ export async function getGalleryBySlug(
     const doc = await client.fetch<SanityCouple | null>(COUPLE_BY_SLUG_QUERY, {
       slug,
     });
-    const gallery = doc ? mapCouple(doc) : null;
-    if (gallery) return gallery;
+    // Sanity answered: a couple removed or unpublished there is gone from the site too.
+    return (doc && mapCouple(doc)) || undefined;
   } catch {
-    // fall through to local
+    // Sanity unreachable: fall back to the built-in galleries.
+    return GALLERIES.find((gallery) => gallery.slug === slug);
   }
-
-  return GALLERIES.find((gallery) => gallery.slug === slug);
 }
 
 export async function getGallerySlugs(): Promise<string[]> {

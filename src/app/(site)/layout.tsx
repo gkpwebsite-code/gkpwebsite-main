@@ -5,6 +5,7 @@ import PageTransition from "@/components/layout/PageTransition";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteSettingsProvider from "@/components/layout/SiteSettingsProvider";
 import SmoothScroll from "@/components/layout/SmoothScroll";
+import { getGalleries } from "@/lib/galleries";
 import { getSiteSettings } from "@/lib/site-content";
 
 /** Public site chrome — not applied to `/studio`. */
@@ -14,7 +15,12 @@ export default async function SiteLayout({
   children: React.ReactNode;
 }) {
   // Contact details and social links from Sanity, shared with the menu, footer and pages.
-  const settings = await getSiteSettings();
+  // Couples' covers (from Sanity) show through the footer's GAUTAM KHULLAR.
+  const [settings, galleries] = await Promise.all([
+    getSiteSettings(),
+    getGalleries(),
+  ]);
+  const covers = galleries.map((gallery) => gallery.cover).filter(Boolean);
 
   return (
     <SiteSettingsProvider settings={settings}>
@@ -24,7 +30,7 @@ export default async function SiteLayout({
       <main className="flex-1">
         <PageTransition>{children}</PageTransition>
       </main>
-      <SiteFooter />
+      <SiteFooter wordmarkCovers={covers} />
       <CookieConsent />
     </SiteSettingsProvider>
   );

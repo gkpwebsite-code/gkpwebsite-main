@@ -251,6 +251,56 @@ function applyOrder(list: readonly Gallery[], order: readonly string[]) {
   );
 }
 
+/**
+ * Couples whose covers look alike (same red bridal tones), kept at least one full row apart so
+ * they never sit side by side or one row after the other.
+ */
+const KEEP_APART: readonly (readonly string[])[] = [
+  ["mouli-meet", "shyla-pranav"],
+];
+/** The grid's column counts: phones, tablets, desktop. */
+const GRID_COLUMNS = [1, 2, 3] as const;
+const MIN_ROW_GAP = 2;
+
+/** True when positions a and b are at least MIN_ROW_GAP rows apart in every grid layout. */
+function farApart(a: number, b: number) {
+  return GRID_COLUMNS.every(
+    (columns) =>
+      Math.abs(Math.floor(a / columns) - Math.floor(b / columns)) >=
+      MIN_ROW_GAP,
+  );
+}
+
+/** Moves look-alike couples apart, changing as little of the order as possible. */
+function spaceLookAlikes(list: readonly Gallery[]) {
+  const next = [...list];
+  for (const group of KEEP_APART) {
+    for (const slug of group.slice(1)) {
+      const at = next.findIndex((gallery) => gallery.slug === slug);
+      if (at < 0) continue;
+      const others = () =>
+        group
+          .filter((other) => other !== slug)
+          .map((other) => next.findIndex((gallery) => gallery.slug === other))
+          .filter((index) => index >= 0);
+      if (others().every((index) => farApart(index, at))) continue;
+      const [moved] = next.splice(at, 1);
+      // The nearest spot to where it was that clears every look-alike.
+      const spots = Array.from({ length: next.length + 1 }, (_, i) => i).sort(
+        (a, b) => Math.abs(a - at) - Math.abs(b - at),
+      );
+      const spot = spots.find((candidate) => {
+        const shifted = others().map((index) =>
+          index >= candidate ? index + 1 : index,
+        );
+        return shifted.every((index) => farApart(index, candidate));
+      });
+      next.splice(spot ?? next.length, 0, moved);
+    }
+  }
+  return next;
+}
+
 /** Fresh random couple order for this page load. */
 function shuffleGalleries(list: readonly Gallery[]) {
   const next = [...list];
@@ -258,7 +308,7 @@ function shuffleGalleries(list: readonly Gallery[]) {
     const j = Math.floor(Math.random() * (i + 1));
     [next[i], next[j]] = [next[j], next[i]];
   }
-  return next;
+  return spaceLookAlikes(next);
 }
 
 export default function PortfolioGrid({
@@ -270,7 +320,7 @@ export default function PortfolioGrid({
   // Coming back to the page in the same visit: the order the visitor already saw, so Back
   // lands on the same couples it left.
   const [galleries, setGalleries] = useState(() =>
-    visitOrder ? applyOrder(initial, visitOrder) : initial,
+    visitOrder ? applyOrder(initial, visitOrder) : spaceLookAlikes(initial),
   );
   const [view, setView] = useState<PortfolioView>(() => visitView);
   useEffect(() => {

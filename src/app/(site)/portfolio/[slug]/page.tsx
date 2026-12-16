@@ -12,6 +12,7 @@ import {
   getGalleryBySlug,
   getGallerySlugs,
 } from "@/lib/galleries";
+import { realPlace } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const slugs = await getGallerySlugs();
@@ -21,11 +22,7 @@ export async function generateStaticParams() {
 type Props = { params: Promise<{ slug: string }> };
 
 /** Placeholder text left in Sanity until the real details are filled in. */
-const PLACEHOLDERS = new Set(["venue name", "city", ""]);
-const real = (value?: string) =>
-  value && !PLACEHOLDERS.has(value.trim().toLowerCase())
-    ? value.trim()
-    : undefined;
+const real = realPlace;
 
 /** "Villa Balbiano, Lake Como" — whichever of the two are really filled in. */
 function placeOf(gallery: Gallery) {
