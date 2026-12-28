@@ -29,16 +29,20 @@ export const ABOUT_AWARDS = [
 export const ABOUT_TEXT = {
   introStatement:
     "A wedding is never just two people. It is two families, a hundred rituals and a thousand *small glances.* We are there for all of it, and give it back to you *as it felt.*",
-  founderLabel: "Founder & photographer",
-  bio: [
-    "Gautam came to weddings through people, not cameras. He is most at home in the in-between moments: a father straightening a turban, a sister’s laugh before the pheras, the hush that falls when the music stops.",
-    "His way of working is unhurried. He reads a room before he lifts the camera, earns the trust of your families, and lets the day unfold on its own terms. What you receive feels less like a record of the day and more like a memory of it.",
-    "Based in India and travelling wherever love takes him, he keeps his calendar small, so every couple has his full attention.",
+  /** Set large across the two photographs; the last line is italic. */
+  philosophyHeading: ["A quiet eye", "on a loud day."],
+  philosophy: [
+    "We believe a wedding is worth remembering the way it happened: loud, crowded, tender and a little out of order. That is the day we want to give back to you, with nothing smoothed over.",
+    "We care about light and composition as much as we care about your grandmother’s laugh. A photograph should be beautiful, and it should be true. If we ever have to choose, we choose true.",
+  ],
+  /** Two portrait photographs from the galleries, until others are chosen in Sanity. */
+  philosophyPhotos: [
+    "https://cdn.sanity.io/images/rpgft93q/production/632ffd74419f8ae978670d7faad0b706f8950e62-3648x5472.jpg?w=1600&q=90&auto=format",
+    "https://cdn.sanity.io/images/rpgft93q/production/42289d31fca3f9514a6cc1e34f46ec200019d999-1707x2560.jpg?w=1600&q=90&auto=format",
   ],
   approachStatement:
     "We don't direct your day. We watch it closely, wait for the light, and keep the moments you didn't know were happening.",
   closingLines: ["Your story,", "told the way", "it felt."],
-  portrait: "/images/about/gautam.webp",
 };
 
 export const INQUIRE_TEXT = {

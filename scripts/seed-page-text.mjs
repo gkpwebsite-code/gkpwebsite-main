@@ -101,7 +101,7 @@ const PRIVACY_SECTIONS = [
     "What we collect",
     [
       paragraph(
-        "When you send an inquiry we receive what you choose to tell us: your names, email, phone or WhatsApp number, where you live, your role in the wedding, dates, venue, the coverage you are interested in, how you found us, your Instagram handle and your message.",
+        "When you send an inquiry we receive what you choose to tell us: your names, email, phone or WhatsApp number, where you live, your role in the wedding, dates, venue, how you found us, your Instagram handle and your message.",
       ),
       paragraph(
         "When you browse, we see anonymous, aggregated statistics such as which pages are visited and how quickly they load. These do not identify you.",
@@ -181,7 +181,6 @@ tx.createIfNotExists({
   replyNote: INQUIRE_TEXT.replyNote,
   roleOptions: [...INQUIRY_OPTIONS.role],
   eventTypeOptions: [...INQUIRY_OPTIONS.eventType],
-  coverageOptions: [...INQUIRY_OPTIONS.coverage],
   heardFromOptions: [...INQUIRY_OPTIONS.heardFrom],
 });
 tx.createIfNotExists({
@@ -214,8 +213,20 @@ tx.createIfNotExists({
 tx.patch("aboutPage", (patch) =>
   patch.setIfMissing({
     introStatement: ABOUT_TEXT.introStatement,
-    founderLabel: ABOUT_TEXT.founderLabel,
-    bio: ABOUT_TEXT.bio,
+    philosophyHeading: ABOUT_TEXT.philosophyHeading,
+    philosophy: ABOUT_TEXT.philosophy,
+    // The built-in photos are already in Sanity; their ids are in their addresses.
+    philosophyPhotos: ABOUT_TEXT.philosophyPhotos.map((url) => ({
+      _key: key(),
+      _type: "image",
+      asset: {
+        _type: "reference",
+        _ref: url.replace(
+          /^.*\/([0-9a-f]+-\d+x\d+)\.(\w+)\?.*$/,
+          "image-$1-$2",
+        ),
+      },
+    })),
     approachStatement: ABOUT_TEXT.approachStatement,
     closingLines: ABOUT_TEXT.closingLines,
   }),
@@ -236,6 +247,7 @@ tx.patch("faqPage", (patch) =>
 tx.patch("siteSettings", (patch) =>
   patch.setIfMissing({
     footerHeading: FOOTER_TEXT.heading,
+    bookingLine: "Now booking 2027 & 2028",
   }),
 );
 

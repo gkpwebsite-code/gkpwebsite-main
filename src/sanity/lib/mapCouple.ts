@@ -20,7 +20,6 @@ export type SanityCouple = {
   subtitle?: string | null;
   venue?: string | null;
   city?: string | null;
-  placeBackground?: SanityImage | null;
   galleryColor?: string | null;
   order?: number | null;
   categories?: string[] | null;
@@ -72,8 +71,6 @@ export function mapCouple(doc: SanityCouple): Gallery | null {
   const cover = imageSrc(doc.cover, 2000);
   if (!cover) return null;
 
-  const placeBackground = imageSrc(doc.placeBackground, 2400) || undefined;
-
   const covers = (doc.covers ?? [])
     .map((image) => imageSrc(image, 1600))
     .filter((src): src is string => Boolean(src));
@@ -104,7 +101,6 @@ export function mapCouple(doc: SanityCouple): Gallery | null {
     subtitle: doc.subtitle || "The Wedding of",
     venue: doc.venue || "Venue Name",
     city: doc.city || "City",
-    placeBackground,
     background: cleanHex(doc.galleryColor) ?? undefined,
     cover,
     covers: covers.length > 0 ? covers : [cover],

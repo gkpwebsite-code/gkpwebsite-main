@@ -6,7 +6,10 @@ import { headingLines, ITALICS_TIP } from "./fields";
 
 /** Photos for the About page. A single document: there is only one About page. */
 export const ABOUT_PAGE_ID = "aboutPage";
-export const ABOUT_PHOTO_LIMIT = 5;
+/** Opening photos behind the title. */
+export const ABOUT_HERO_LIMIT = 8;
+/** Full-screen photos further down. */
+export const ABOUT_REEL_LIMIT = 5;
 
 const photo = defineArrayMember({
   type: "image",
@@ -31,36 +34,27 @@ export const aboutPage = defineType({
   ],
   fields: [
     defineField({
-      name: "portrait",
-      title: "Gautam's portrait",
-      type: "image",
-      options: { hotspot: true },
-      group: "photos",
-      description:
-        "The portrait beside the bio. Portrait (vertical) works best; it's shown in black & white on the site. Leave empty to keep the current photo.",
-    }),
-    defineField({
       name: "heroImages",
       group: "photos",
       title: "Opening photos",
       type: "array",
-      description: `Up to ${ABOUT_PHOTO_LIMIT} photos behind the big “About us.” title; they crossfade in this order. Any shape: landscape fills the screen, portrait shows whole at full height on wide screens. Click a photo → “Edit hotspot” to choose what stays in frame. Leave empty to use random landscape photos from the couples.`,
+      description: `Up to ${ABOUT_HERO_LIMIT} photos behind the big “About us.” title; they crossfade in this order. Any shape: landscape fills the screen, portrait shows whole at full height on wide screens. Click a photo → “Edit hotspot” to choose what stays in frame. Leave empty to use random landscape photos from the couples.`,
       of: [photo],
       options: { layout: "grid" },
       components: { field: LargeMediaField, input: MediaArrayInput },
-      validation: (rule) => rule.max(ABOUT_PHOTO_LIMIT),
+      validation: (rule) => rule.max(ABOUT_HERO_LIMIT),
     }),
     defineField({
       name: "reelImages",
       group: "photos",
       title: "Full-screen photos (optional, landscape only)",
       type: "array",
-      description: `Up to ${ABOUT_PHOTO_LIMIT} landscape photos that open out full-screen after “Our approach”, in this order. Landscape only, so each fills the screen whole and sharp. Leave empty to show random landscape photos from 4 different couples on each visit.`,
+      description: `Up to ${ABOUT_REEL_LIMIT} landscape photos that open out full-screen after “Our approach”, in this order. Landscape only, so each fills the screen whole and sharp. Leave empty to show random landscape photos from 4 different couples on each visit.`,
       of: [photo],
       options: { layout: "grid" },
       components: { field: LargeMediaField, input: MediaArrayInput },
       validation: (rule) =>
-        rule.max(ABOUT_PHOTO_LIMIT).custom(async (items, context) => {
+        rule.max(ABOUT_REEL_LIMIT).custom(async (items, context) => {
           const refs = (items ?? [])
             .map((item) => (item as { asset?: { _ref?: string } }).asset?._ref)
             .filter((ref): ref is string => Boolean(ref));
@@ -78,6 +72,18 @@ export const aboutPage = defineType({
         }),
     }),
     defineField({
+      name: "philosophyPhotos",
+      group: "photos",
+      title: "Philosophy photos",
+      type: "array",
+      description:
+        "2 portrait (vertical) photos beside the philosophy, shown in black & white: the first sits upper right, under the end of the heading, the second lower left. A first photo with plain sky or wall at the top keeps the heading easy to read. Leave empty to keep the current photos.",
+      of: [photo],
+      options: { layout: "grid" },
+      components: { field: LargeMediaField, input: MediaArrayInput },
+      validation: (rule) => rule.max(2),
+    }),
+    defineField({
       name: "introStatement",
       title: "Opening statement",
       type: "text",
@@ -85,21 +91,20 @@ export const aboutPage = defineType({
       group: "words",
       description: `The large line under "Gautam Khullar Photography", lit word by word as visitors scroll. ${ITALICS_TIP}`,
     }),
+    headingLines(
+      "philosophyHeading",
+      "Philosophy heading",
+      'The big line set across the two photos (now "A quiet eye / on a loud day."). Short lines work best.',
+      "words",
+    ),
     defineField({
-      name: "founderLabel",
-      title: "Small label above the name",
-      type: "string",
-      group: "words",
-      description: "e.g. Founder & photographer",
-    }),
-    defineField({
-      name: "bio",
-      title: "Bio",
+      name: "philosophy",
+      title: "Philosophy",
       type: "array",
       of: [defineArrayMember({ type: "text", rows: 4 })],
       group: "words",
       description:
-        "Gautam's story, one paragraph per box, shown beside the portrait. Drag to reorder.",
+        "What the studio believes about photographing weddings, one paragraph per box. Two short paragraphs fit best. Leave empty to keep the current words.",
     }),
     defineField({
       name: "approachStatement",
@@ -116,6 +121,15 @@ export const aboutPage = defineType({
       'The big closing lines at the bottom of the page (now "Your story, / told the way / it felt.").',
       "words",
     ),
+    // Gautam's portrait and bio are no longer shown; kept hidden so saved content isn't flagged.
+    defineField({ name: "portrait", type: "image", hidden: true }),
+    defineField({ name: "founderLabel", type: "string", hidden: true }),
+    defineField({
+      name: "bio",
+      type: "array",
+      of: [defineArrayMember({ type: "text" })],
+      hidden: true,
+    }),
     defineField({
       name: "awards",
       title: "Awards",

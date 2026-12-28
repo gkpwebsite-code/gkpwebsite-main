@@ -21,8 +21,9 @@ function itemKey() {
 const FIELD_LIMITS: Record<string, number> = {
   covers: 4,
   clips: 4,
-  heroImages: 5,
+  heroImages: 8,
   reelImages: 5,
+  philosophyPhotos: 2,
   photos: 8,
 };
 

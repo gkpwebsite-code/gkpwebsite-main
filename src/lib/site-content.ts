@@ -124,19 +124,20 @@ export type AboutAward = {
 
 export type AboutText = {
   awards: AboutAward[];
-  portrait: string;
   introStatement: string;
-  founderLabel: string;
-  bio: string[];
+  philosophyHeading: string[];
+  philosophy: string[];
+  /** Two photographs: the upper right one, then the lower left one. */
+  philosophyPhotos: string[];
   approachStatement: string;
   closingLines: string[];
 };
 
 type SanityAboutText = {
-  portrait?: SanityImageRef;
   introStatement?: string | null;
-  founderLabel?: string | null;
-  bio?: (string | null)[] | null;
+  philosophyHeading?: (string | null)[] | null;
+  philosophy?: (string | null)[] | null;
+  philosophyPhotos?: SanityImageRef[] | null;
   approachStatement?: string | null;
   closingLines?: (string | null)[] | null;
   awards?:
@@ -165,10 +166,17 @@ export async function getAboutText(): Promise<AboutText> {
   );
   return {
     awards: awards.length > 0 ? awards : ABOUT_AWARDS,
-    portrait: imageUrl(doc?.portrait ?? null, 1600) ?? ABOUT_TEXT.portrait,
     introStatement: pick(doc?.introStatement, ABOUT_TEXT.introStatement),
-    founderLabel: pick(doc?.founderLabel, ABOUT_TEXT.founderLabel),
-    bio: pickList(doc?.bio, ABOUT_TEXT.bio),
+    philosophyHeading: pickList(
+      doc?.philosophyHeading,
+      ABOUT_TEXT.philosophyHeading,
+    ),
+    philosophy: pickList(doc?.philosophy, ABOUT_TEXT.philosophy),
+    // Each place keeps its default photo until one is chosen for it.
+    philosophyPhotos: ABOUT_TEXT.philosophyPhotos.map(
+      (photo, index) =>
+        imageUrl(doc?.philosophyPhotos?.[index] ?? null, 1600) ?? photo,
+    ),
     approachStatement: pick(
       doc?.approachStatement,
       ABOUT_TEXT.approachStatement,

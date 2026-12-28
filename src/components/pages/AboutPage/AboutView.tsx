@@ -1,23 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Reveal from "@/components/common/Reveal";
 import type { AboutPhotos } from "@/lib/about";
 import type { AboutText } from "@/lib/site-content";
 import { ROUTES } from "@/lib/constants";
-import { useReveal } from "@/lib/useReveal";
 import { cn } from "@/lib/utils";
 import AboutHero from "./AboutHero";
 import ExpandingImage, { type ReelFrame } from "./ExpandingImage";
 import Honours from "./Honours";
 import LitStatement from "./LitStatement";
-import { useScrollProgress } from "./useScrollProgress";
+import Philosophy from "./Philosophy";
 
 const LEGEND =
   "font-logo-sub text-[0.6875rem] leading-none tracking-[0.14em] text-ink/45 uppercase md:text-xs";
-const EASE_OUT = "ease-[cubic-bezier(0.16,1,0.3,1)]";
 /** Clears the fixed MENU and CONTACT labels on the right. */
 const GUTTER = "px-3 pr-12 md:px-[5vw] md:pr-28";
 /** For centred text on phones: an even margin both sides, so it sits truly in the middle. */
@@ -43,76 +40,6 @@ function pickRandomReel(couples: AboutPhotos["couples"], random: boolean) {
     .map((photos) =>
       random ? photos[Math.floor(Math.random() * photos.length)] : photos[0],
     );
-}
-
-/**
- * Gautam's signature, writing itself in left to right as it arrives, at a pen's pace. The clip
- * reaches past the word on every side, so the script's swashes are never cut.
- */
-function Signature({ name }: { name: string }) {
-  const [ref, visible] = useReveal<HTMLParagraphElement>(0.6);
-  return (
-    <p
-      ref={ref}
-      aria-label={name}
-      className="mt-10 px-[0.3em] font-script text-5xl text-ink/80 md:px-0 md:text-6xl"
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "inline-block transition-[clip-path] delay-200 duration-[2200ms] ease-[cubic-bezier(0.45,0.05,0.35,1)] motion-reduce:transition-none",
-          visible
-            ? "[clip-path:inset(-0.5em_-0.5em_-0.5em_-0.5em)]"
-            : "[clip-path:inset(-0.5em_100%_-0.5em_-0.5em)]",
-        )}
-      >
-        {name}
-      </span>
-    </p>
-  );
-}
-
-/** Gautam's portrait: wipes up into view, then drifts gently against the scroll. */
-function Portrait({ src }: { src: string }) {
-  const [ref, visible] = useReveal<HTMLDivElement>(0.2);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLDivElement>(null);
-
-  const onProgress = useCallback((progress: number) => {
-    if (imageRef.current)
-      imageRef.current.style.translate = `0 ${(progress - 0.5) * -8}%`;
-  }, []);
-  useScrollProgress(frameRef, onProgress);
-
-  return (
-    <div
-      ref={ref}
-      className="md:sticky md:top-0 md:flex md:h-svh md:items-center"
-    >
-      <div
-        ref={frameRef}
-        className={cn(
-          "relative aspect-[4/5] w-full overflow-hidden bg-mist transition-[clip-path] duration-[1600ms] md:max-h-[82svh]",
-          "ease-[cubic-bezier(0.76,0,0.24,1)]",
-          visible ? "[clip-path:inset(0)]" : "[clip-path:inset(100%_0_0_0)]",
-        )}
-      >
-        <div ref={imageRef} className="absolute inset-x-0 -inset-y-[6%]">
-          <Image
-            src={src}
-            alt="Gautam Khullar"
-            fill
-            sizes="(min-width: 768px) 55vw, 100vw"
-            className={cn(
-              "object-cover grayscale transition-[scale] duration-[2600ms]",
-              EASE_OUT,
-              visible ? "scale-100" : "scale-[1.15]",
-            )}
-          />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 export default function AboutView({
@@ -158,46 +85,11 @@ export default function AboutView({
         />
       </section>
 
-      {/* Gautam: portrait held on the left while his story scrolls beside it. */}
-      <section
-        className={cn(
-          GUTTER,
-          // Phones: an even 40px each side (clear of MENU / CONTACT), so the portrait sits centred.
-          "grid gap-10 px-10 pt-4 md:grid-cols-[0.9fr_1fr] md:gap-[6vw] md:px-[5vw] md:pt-0 md:pr-28",
-        )}
-      >
-        <Portrait src={text.portrait} />
-        {/* One column, one left edge on desktop: name, a hairline, the story, then his signature. */}
-        <div className="mx-auto w-full max-w-xl px-2 text-center md:mx-0 md:flex md:flex-col md:justify-center md:px-0 md:py-[12svh] md:text-left">
-          <Reveal>
-            <p className={LEGEND}>{text.founderLabel}</p>
-            <h2 className="mt-5 font-display text-6xl leading-[0.95] md:text-8xl">
-              Gautam
-              <br />
-              <span className="italic">Khullar</span>
-            </h2>
-            <span
-              aria-hidden="true"
-              className="mx-auto mt-8 block h-px w-14 bg-ink/30 md:mx-0 md:mt-10"
-            />
-          </Reveal>
-          <div className="mt-8 space-y-6 md:mt-10">
-            {text.bio.map((paragraph, index) => (
-              <Reveal key={index} delay={index * 80}>
-                <p
-                  className={cn(
-                    "font-display text-xl leading-relaxed md:text-2xl md:leading-relaxed",
-                    index === 0 ? "text-ink/90" : "text-ink/70",
-                  )}
-                >
-                  {paragraph}
-                </p>
-              </Reveal>
-            ))}
-          </div>
-          <Signature name="Gautam" />
-        </div>
-      </section>
+      <Philosophy
+        heading={text.philosophyHeading}
+        paragraphs={text.philosophy}
+        photos={text.philosophyPhotos}
+      />
 
       {/* The approach, lit word by word as it passes. */}
       <section

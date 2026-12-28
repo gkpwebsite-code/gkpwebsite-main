@@ -1,6 +1,6 @@
 import { defineQuery } from "next-sanity";
 
-/** Every published couple, light fields for the portfolio grid and places list. */
+/** Every published couple, light fields for the portfolio grid and index. */
 export const COUPLES_QUERY = defineQuery(`
   *[_type == "couple" && defined(slug.current)] | order(order asc, title asc) {
     _id,
@@ -9,7 +9,6 @@ export const COUPLES_QUERY = defineQuery(`
     subtitle,
     venue,
     city,
-    placeBackground,
     galleryColor,
     order,
     categories,
@@ -30,7 +29,6 @@ export const COUPLE_BY_SLUG_QUERY = defineQuery(`
     subtitle,
     venue,
     city,
-    placeBackground,
     galleryColor,
     order,
     categories,
@@ -74,10 +72,11 @@ export const COUPLE_SLUGS_QUERY = defineQuery(`
   *[_type == "couple" && defined(slug.current)].slug.current
 `);
 
-/** About page words and Gautam's portrait (its photos come from ABOUT_PAGE_QUERY). */
+/** About page words and the two philosophy photos (its other photos come from ABOUT_PAGE_QUERY). */
 export const ABOUT_TEXT_QUERY = defineQuery(`
   *[_id == "aboutPage"][0] {
-    portrait, introStatement, founderLabel, bio, approachStatement, closingLines,
+    introStatement, philosophyHeading, philosophy, philosophyPhotos,
+    approachStatement, closingLines,
     awards[]{ title, from, badge, href }
   }
 `);

@@ -42,7 +42,7 @@ For each wedding create a **Couple** document:
 | --------------------- | ------------------------------------------- |
 | Couple names          | e.g. `Sharon & Ishan`                       |
 | Slug                  | auto from the name                          |
-| City / place          | for “Where we’ve been”                      |
+| City / place          | in the gallery and the index                |
 | Order                 | lower = earlier in the grid                 |
 | Main cover            | one strong still (OG + index)               |
 | Portfolio tile covers | **3–4** best stills (shuffle on each visit) |
