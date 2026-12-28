@@ -88,18 +88,21 @@ export async function getAboutPhotos(
     }
   }
 
-  const chosen = (images?: SanityAboutImage[] | null) =>
+  const chosen = (
+    images: SanityAboutImage[] | null | undefined,
+    limit: number,
+  ) =>
     (images ?? [])
       .map(toFrame)
       .filter((frame): frame is AboutFrame => Boolean(frame))
-      .slice(0, 5);
+      .slice(0, limit);
 
   const isLandscape = ({ width, height }: { width: number; height: number }) =>
     width > height * LANDSCAPE;
 
-  const heroChosen = chosen(doc?.heroImages);
+  const heroChosen = chosen(doc?.heroImages, 8);
   // Studio already refuses portrait photos here; this keeps any stragglers off the page.
-  const reelChosen = chosen(doc?.reelImages).filter(isLandscape);
+  const reelChosen = chosen(doc?.reelImages, 5).filter(isLandscape);
 
   // Each couple's landscape gallery photos, one list per couple.
   const couples: AboutFrame[][] = galleries

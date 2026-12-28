@@ -374,7 +374,6 @@ export default function PortfolioGrid({
         )}
       </div>
       <PortfolioMenu
-        galleries={galleries}
         view={view}
         onToggleView={() =>
           swap(() =>

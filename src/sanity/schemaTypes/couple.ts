@@ -56,20 +56,15 @@ export const couple = defineType({
       name: "venue",
       title: "Venue",
       type: "string",
+      description:
+        "Shown in this couple's gallery, above the city. Leave empty to show nothing.",
     }),
     defineField({
       name: "city",
       title: "City / place",
       type: "string",
-      description: "Shown in “Where we’ve been”.",
-    }),
-    defineField({
-      name: "placeBackground",
-      title: "Places background",
-      type: "image",
       description:
-        "One landscape still for desktop hover on “Where we’ve been”. Leave empty until you pick it. Mobile stays black (no hover).",
-      options: { hotspot: true },
+        "Shown in this couple's gallery and beside their names in the index.",
     }),
     defineField({
       name: "galleryColor",

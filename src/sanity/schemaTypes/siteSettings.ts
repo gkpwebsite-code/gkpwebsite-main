@@ -15,8 +15,7 @@ export const siteSettings = defineType({
       name: "email",
       title: "Email",
       type: "string",
-      description:
-        "Shown in the footer, the inquiry page and the privacy policy.",
+      description: "Shown in the menu, the footer and the inquiry page.",
       validation: (rule) => rule.required().email(),
     }),
     defineField({
@@ -24,7 +23,7 @@ export const siteSettings = defineType({
       title: "Phone",
       type: "string",
       description:
-        "Write it the way it should appear, e.g. +91 99109 97336. Tapping it on a phone dials it.",
+        "Shown in the footer and the inquiry page. Write it the way it should appear, e.g. +91 99109 97336. Tapping it on a phone dials it.",
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -32,21 +31,21 @@ export const siteSettings = defineType({
       title: "Based in",
       type: "string",
       description:
-        "Shown in the footer as “Based in …”. Just the place, e.g. India.",
+        "Shown in the menu and in the footer as “Based in …”. Just the place, e.g. India.",
     }),
     defineField({
       name: "availability",
       title: "Availability line",
       type: "string",
       description:
-        "The italic line under “Based in”, e.g. Available worldwide.",
+        "The italic line under “Based in” in the footer, e.g. Available worldwide.",
     }),
     defineField({
       name: "bookingLine",
       title: "Booking line",
       type: "string",
       description:
-        "The short line under your email in the menu, e.g. Now booking 2027 & 2028. Update it as dates fill up.",
+        "The short line under “Contact” in the menu, e.g. Now booking 2027 & 2028. Update it as dates fill up.",
     }),
     defineField({
       name: "socialLinks",

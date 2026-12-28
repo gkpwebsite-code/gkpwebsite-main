@@ -119,11 +119,6 @@ export type Gallery = {
   subtitle: string;
   venue: string;
   city: string;
-  /**
-   * Optional landscape still for desktop hover on “Where we’ve been”.
-   * Mobile overlay stays black (no hover).
-   */
-  placeBackground?: string;
   /** Gallery page background, "#RRGGBB"; white when omitted. */
   background?: string;
   cover: string;
@@ -173,7 +168,6 @@ export const GALLERIES: readonly Gallery[] = [
     subtitle: "The Wedding of",
     venue: "Venue Name",
     city: "Jaipur",
-    placeBackground: `${WEDDINGS}/sharon-ishan/12.jpg`,
     cover: `${COVERS}/sharonIshan.jpg`,
     // Four strongest stills for the portfolio tile; full gallery keeps the rest.
     covers: [
