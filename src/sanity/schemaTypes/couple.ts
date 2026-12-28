@@ -5,7 +5,10 @@ import {
   defineType,
   type PreviewValue,
 } from "sanity";
+import { cleanHex, isReadableBackground } from "@/lib/gallery-color";
 import { ClipPreview } from "../components/ClipPreview";
+import { GalleryColorInput } from "../components/GalleryColorInput";
+import { GallerySongInput } from "../components/GallerySongInput";
 import { LargeMediaField } from "../components/LargeMediaField";
 import { MediaArrayInput } from "../components/MediaArrayInput";
 
@@ -46,6 +49,8 @@ export const couple = defineType({
       title: "Subtitle",
       type: "string",
       initialValue: "The Wedding of",
+      // Not shown on the site any more; only names the gallery for search engines.
+      hidden: true,
     }),
     defineField({
       name: "venue",
@@ -67,11 +72,51 @@ export const couple = defineType({
       options: { hotspot: true },
     }),
     defineField({
+      name: "galleryColor",
+      title: "Gallery background colour",
+      type: "string",
+      description:
+        "The colour behind this couple's gallery page only. White unless you choose another, e.g. Desert sand for a desert wedding. Text turns black or white by itself.",
+      components: { input: GalleryColorInput },
+      validation: (rule) =>
+        rule.custom((value) => {
+          if (!value) return true;
+          const hex = cleanHex(value);
+          if (!hex) return "Pick a colour from the swatches or the picker.";
+          return (
+            isReadableBackground(hex) ||
+            "Text is hard to read on this colour. Pick a lighter or a darker shade."
+          );
+        }),
+    }),
+    defineField({
+      name: "song",
+      title: "Gallery song",
+      type: "object",
+      description:
+        "Optional. Visitors get a play and pause button in this couple's gallery; it never starts by itself. Leave empty and no button shows. Only use songs you have permission to use on a website.",
+      options: { collapsible: true, collapsed: false },
+      components: { input: GallerySongInput },
+      fields: [
+        defineField({
+          name: "file",
+          title: "Song (MP3)",
+          type: "file",
+          description: "An MP3, best under 8 MB.",
+          options: { accept: "audio/mpeg,.mp3" },
+        }),
+        defineField({ name: "title", title: "Song name", type: "string" }),
+        defineField({ name: "artist", title: "Artist", type: "string" }),
+      ],
+    }),
+    defineField({
       name: "order",
       title: "Order",
       type: "number",
-      description: "Lower numbers appear first in the portfolio grid.",
       initialValue: 100,
+      // The homepage shuffles couples on every visit, so this only sets which couple follows
+      // which at the end of a gallery. Hidden to keep Studio simple.
+      hidden: true,
     }),
     defineField({
       name: "cover",
@@ -87,7 +132,7 @@ export const couple = defineType({
       title: "Portfolio tile covers",
       type: "array",
       description:
-        "3–4 of the strongest stills. These shuffle with any clips on each page load. Use “Upload multiple…” or drop several images at once.",
+        "Up to 4 of the strongest stills. On the portfolio tile they take turns with any clips (photo, clip, photo, clip), starting with a different photo on each visit. Use “Upload multiple…” or drop several images at once.",
       of: [
         defineArrayMember({
           type: "image",
@@ -115,7 +160,7 @@ export const couple = defineType({
       title: "Film clips",
       type: "array",
       description:
-        "Short muted portrait clips (MP4). Optional — only add when you have them. Use “Upload multiple…” or drop several files at once.",
+        "Optional, up to 4 short portrait clips (MP4, about 10–15 seconds and under 8 MB each; they play without sound). In the gallery they come first, taking turns with the photographs: clip, photo, clip, photo. They also play on the portfolio tile. Drag to change their order.",
       of: [
         defineArrayMember({
           type: "file",
@@ -141,13 +186,14 @@ export const couple = defineType({
       ],
       options: { layout: "grid" },
       components: { field: LargeMediaField, input: MediaArrayInput },
+      validation: (rule) => rule.max(4).error("Add up to 4 film clips."),
     }),
     defineField({
       name: "images",
       title: "Gallery photographs",
       type: "array",
       description:
-        "The full story — typically 25–30 photographs. Use “Upload multiple…” or drop several images at once.",
+        "The full story, shown in this order. There is no limit; 80–110 of the best photographs works well. Drag to change their order. Use “Upload multiple…” or drop several images at once.",
       of: [
         defineArrayMember({
           type: "image",
@@ -186,9 +232,9 @@ export const couple = defineType({
   },
   orderings: [
     {
-      title: "Order",
-      name: "orderAsc",
-      by: [{ field: "order", direction: "asc" }],
+      title: "Couple names",
+      name: "titleAsc",
+      by: [{ field: "title", direction: "asc" }],
     },
   ],
 });

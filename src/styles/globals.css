@@ -1,35 +1,16 @@
 @import "tailwindcss";
 @config "../../tailwind.config.ts";
 
-/* Menu palette defaults (the original black and white); the menu's palette picker overrides these at runtime. */
-:root {
-  --menu-bg: #000000;
-  --menu-text: #ffffff;
-  --menu-accent: #ffffff;
-  --footer-bg: #ffffff;
-  --footer-text: #0a0a0a;
-}
-
 /*
- * Footer wordmark: photos show only through the letters. On light footers a white plate with black
- * letters is screened over the photos, and the result multiplied onto the footer colour; dark
- * footers flip it (black plate, white letters, multiply, then screen) so the ground stays exact.
+ * Footer wordmark: photos show only through the letters. A black plate with white letters is
+ * multiplied over the photos, and the result screened onto the footer colour, so the ground stays
+ * exact. (A light footer would need the reverse: white plate, black letters, screen, then multiply.)
  */
 [data-wordmark] {
-  mix-blend-mode: multiply;
+  mix-blend-mode: screen;
 }
 
 [data-wordmark-plate] {
-  background: #ffffff;
-  color: #000000;
-  mix-blend-mode: screen;
-}
-
-html[data-footer-tone="dark"] [data-wordmark] {
-  mix-blend-mode: screen;
-}
-
-html[data-footer-tone="dark"] [data-wordmark-plate] {
   background: #000000;
   color: #ffffff;
   mix-blend-mode: multiply;
@@ -56,7 +37,7 @@ html[data-footer-tone="dark"] [data-wordmark-plate] {
 [data-intro-logo] {
   --intro-pad-x: 0.75rem;
   --intro-pad-y: 1.5rem;
-  --intro-scale: 1.5;
+  --intro-scale: 1.3;
   --logo-x: 0px;
   transform: translate(var(--logo-x), 0) scale(1);
   transition: transform 1400ms cubic-bezier(0.76, 0, 0.24, 1);
@@ -81,13 +62,13 @@ html[data-gallery]::-webkit-scrollbar {
 @media (min-width: 48rem) {
   [data-intro-logo] {
     --intro-pad-x: 1.25rem;
-    --intro-scale: 2.4;
+    --intro-scale: 2.1;
   }
 }
 
 @media (min-width: 80rem) {
   [data-intro-logo] {
-    --intro-scale: 3;
+    --intro-scale: 2.6;
   }
 }
 

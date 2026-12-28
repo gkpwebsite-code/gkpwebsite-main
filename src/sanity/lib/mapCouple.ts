@@ -1,4 +1,5 @@
 import type { CategoryId, Gallery, GalleryImage } from "@/lib/constants";
+import { cleanHex } from "@/lib/gallery-color";
 import { dataset, projectId } from "../env";
 import { urlForImage } from "./image";
 
@@ -20,11 +21,17 @@ export type SanityCouple = {
   venue?: string | null;
   city?: string | null;
   placeBackground?: SanityImage | null;
+  galleryColor?: string | null;
   order?: number | null;
   categories?: string[] | null;
   cover?: SanityImage | null;
   covers?: SanityImage[] | null;
   clips?: SanityClip[] | null;
+  song?: {
+    url?: string | null;
+    title?: string | null;
+    artist?: string | null;
+  } | null;
   images?: SanityImage[] | null;
 };
 
@@ -98,9 +105,17 @@ export function mapCouple(doc: SanityCouple): Gallery | null {
     venue: doc.venue || "Venue Name",
     city: doc.city || "City",
     placeBackground,
+    background: cleanHex(doc.galleryColor) ?? undefined,
     cover,
     covers: covers.length > 0 ? covers : [cover],
     clips: clips.length > 0 ? clips : undefined,
+    song: doc.song?.url
+      ? {
+          src: doc.song.url,
+          title: doc.song.title?.trim() || undefined,
+          artist: doc.song.artist?.trim() || undefined,
+        }
+      : undefined,
     images,
     categories,
   };

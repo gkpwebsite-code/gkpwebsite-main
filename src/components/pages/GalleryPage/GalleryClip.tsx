@@ -6,6 +6,19 @@ import { useEffect, useRef, useState } from "react";
 const DEFAULT_RATIO = 9 / 16;
 
 /**
+ * Browsers drop to half their frames while a video plays, which makes a fast glide across the
+ * page stutter. Clips hold still for that moment and play once it lands.
+ */
+let held = false;
+const holdListeners = new Set<() => void>();
+
+export function holdClips(hold: boolean) {
+  if (held === hold) return;
+  held = hold;
+  holdListeners.forEach((listener) => listener());
+}
+
+/**
  * A film clip set into the gallery strip between photographs: muted and looping, playing only
  * while it's on screen so the page never runs several videos at once.
  */
@@ -52,18 +65,25 @@ export default function GalleryClip({
       },
       { rootMargin: "100% 100% 100% 100%" },
     );
+    let inView = false;
+    const update = () => {
+      if (inView && !held) video.play().catch(() => {});
+      else video.pause();
+    };
     const view = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) video.play().catch(() => {});
-        else video.pause();
+        inView = entry.isIntersecting;
+        update();
       },
       { threshold: 0.35 },
     );
+    holdListeners.add(update);
     approach.observe(frame);
     view.observe(frame);
     return () => {
       approach.disconnect();
       view.disconnect();
+      holdListeners.delete(update);
       video.removeEventListener("loadedmetadata", readShape);
       video.removeEventListener("loadeddata", markLoaded);
     };

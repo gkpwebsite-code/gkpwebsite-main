@@ -53,7 +53,6 @@ const caption = localFont({
   variable: "--font-caption",
   weight: "400",
   display: "swap",
-  preload: false,
 });
 
 const display = localFont({

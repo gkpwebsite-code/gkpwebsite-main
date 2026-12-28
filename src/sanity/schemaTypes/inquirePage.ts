@@ -50,12 +50,14 @@ export const inquirePage = defineType({
       "e.g. Wedding, Pre-wedding, Engagement, Destination wedding.",
       "form",
     ),
-    choiceList(
-      "coverageOptions",
-      "Coverage choices",
-      "e.g. Photography, Films, Photography & films.",
-      "form",
-    ),
+    // No longer asked on the form; kept hidden so Studio doesn't flag the saved choices.
+    defineField({
+      name: "coverageOptions",
+      type: "array",
+      group: "form",
+      of: [defineArrayMember({ type: "string" })],
+      hidden: true,
+    }),
     choiceList(
       "heardFromOptions",
       "“How did you hear about us?” choices",

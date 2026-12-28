@@ -111,6 +111,8 @@ export type GalleryImage = {
   height: number;
 };
 
+export type GallerySong = { src: string; title?: string; artist?: string };
+
 export type Gallery = {
   slug: string;
   title: string;
@@ -122,6 +124,8 @@ export type Gallery = {
    * Mobile overlay stays black (no hover).
    */
   placeBackground?: string;
+  /** Gallery page background, "#RRGGBB"; white when omitted. */
+  background?: string;
   cover: string;
   /**
    * 3–4 still covers for the portfolio tile. When omitted, uses `cover` plus portraits from
@@ -135,6 +139,8 @@ export type Gallery = {
    * as the stills — never required, just another frame in the shuffle.
    */
   clips?: readonly string[];
+  /** Optional song for the gallery page; without one, no play button shows. */
+  song?: GallerySong;
   images: readonly GalleryImage[];
   categories: readonly CategoryId[];
 };
@@ -358,16 +364,31 @@ export function coverPool(gallery: Gallery): CoverFrame[] {
   ];
 }
 
-/** Fresh random order for this page load. Safe to call only in the browser. */
-export function shuffleCoverFrames(
-  frames: readonly CoverFrame[],
-): CoverFrame[] {
-  const next = [...frames];
+function shuffled<T>(list: readonly T[]): T[] {
+  const next = [...list];
   for (let index = next.length - 1; index > 0; index--) {
     const swap = Math.floor(Math.random() * (index + 1));
     [next[index], next[swap]] = [next[swap], next[index]];
   }
   return next;
+}
+
+/**
+ * Fresh order for this page load: a photo first (it loads quickest, buying time for the first
+ * clip), then clips and photos take turns until the clips run out. Which photo and which clip
+ * comes when is random. Safe to call only in the browser.
+ */
+export function shuffleCoverFrames(
+  frames: readonly CoverFrame[],
+): CoverFrame[] {
+  const stills = shuffled(frames.filter((frame) => frame.kind === "image"));
+  const clips = shuffled(frames.filter((frame) => frame.kind === "video"));
+  return Array.from(
+    { length: Math.max(stills.length, clips.length) },
+    (_, index) => [stills[index], clips[index]],
+  )
+    .flat()
+    .filter((frame) => frame !== undefined);
 }
 
 export function galleryHref(slug: string) {

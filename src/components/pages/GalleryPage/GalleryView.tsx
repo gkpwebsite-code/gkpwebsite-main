@@ -13,18 +13,34 @@ import { ROUTES, type Gallery, type GalleryImage } from "@/lib/constants";
 import { allowHorizontalGestures, useLenis } from "@/lib/lenis";
 import { SIDE_LABEL } from "@/lib/sideLabel";
 import { previousPathname } from "@/lib/visit-history";
+import { galleryColorVars } from "@/lib/gallery-color";
 import { cn, realPlace } from "@/lib/utils";
-import GalleryClip from "./GalleryClip";
+import GalleryClip, { holdClips } from "./GalleryClip";
 import GalleryFlipIntro, { COVER_SIZES } from "./GalleryFlipIntro";
 import GalleryLightbox from "./GalleryLightbox";
+import { SongButton, SongEdgeButton, useSongPlayer } from "./GallerySong";
 import NextWedding from "./NextWedding";
 
 /** Seconds of no scrolling, swiping or key presses before the gallery starts drifting on its own. */
 const AUTOSCROLL_IDLE_MS = 5000;
+/** With a song to choose, the opening screen waits longer before moving on by itself. */
+const SONG_OPENING_IDLE_MS = 10000;
 /** Auto-scroll drift speed in pixels per second. */
 const AUTOSCROLL_SPEED = 60;
 /** Time for auto-scroll to ease up to full speed so it never lurches into motion. */
 const AUTOSCROLL_RAMP_MS = 1200;
+
+/** Desktop: how long one scroll takes to carry the opening screen across to the lined-up photos. */
+const OPENING_GLIDE_S = 2.2;
+/** Pause after landing before film clips start, so the last soft stretch stays undisturbed. */
+const CLIPS_REST_MS = 250;
+/** After that glide, a trackpad's leftover momentum is ignored for at most this long. */
+const MOMENTUM_MS = 900;
+/** Its last faint steps can trail on longer; those are ignored up to here. */
+const MOMENTUM_TAIL_MS = 2500;
+const MOMENTUM_TAIL_PX = 20;
+/** Answers the scroll at once but gently, then settles slowly; unhurried, never late to start. */
+const easeGlide = (t: number) => 1 - (1 - t ** 1.6) ** 2.6;
 
 const INTERACTION_EVENTS = [
   "wheel",
@@ -68,8 +84,8 @@ type StripItem =
   | { kind: "clip"; src: string };
 
 /**
- * Photos in order, with any film clips spread evenly through the story rather than bunched at
- * the start or end (two clips land about a third and two thirds of the way in).
+ * Any film clips come first, taking turns with the photos (clip, photo, clip, photo…) so nobody
+ * scrolls deep to find them and two never sit side by side; the rest of the photos follow in order.
  */
 function buildStrip(
   images: readonly GalleryImage[],
@@ -81,17 +97,39 @@ function buildStrip(
     photoIndex,
   }));
   clips.forEach((src, index) => {
-    const after = Math.round(
-      ((index + 1) * images.length) / (clips.length + 1),
-    );
-    // Each earlier clip already shifted later positions along by one.
-    items.splice(after + index, 0, { kind: "clip", src });
+    items.splice(index * 2, 0, { kind: "clip", src });
   });
   return items;
 }
 
 /** Photos loaded straight away; the rest follow one after another in the background. */
 const EAGER_PHOTOS = 3;
+
+/** Where the wedding was: venue in bold, city in italics. */
+function GalleryPlace({
+  gallery,
+  className,
+}: {
+  gallery: Gallery;
+  className?: string;
+}) {
+  const venue = realPlace(gallery.venue);
+  const city = realPlace(gallery.city);
+  return (
+    <p className={cn("flex flex-col items-center gap-1.5", className)}>
+      {venue && (
+        <span className="font-logo text-sm leading-none font-bold tracking-[-0.01em] uppercase md:text-base">
+          {venue}
+        </span>
+      )}
+      {city && (
+        <span className="font-display text-base leading-none italic md:text-lg">
+          {city}
+        </span>
+      )}
+    </p>
+  );
+}
 
 export default function GalleryView({
   gallery,
@@ -105,6 +143,8 @@ export default function GalleryView({
   const stripRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const shownRef = useRef(0);
+  /** Desktop: how far in the photos begin, where the opening screen has fully passed. */
+  const lineUpRef = useRef(0);
   const lenis = useLenis();
   const isDesktop = useIsDesktop();
   const [lightboxAt, setLightboxAt] = useState<number | null>(null);
@@ -125,6 +165,19 @@ export default function GalleryView({
   // own lazy loading reacts. Each photo that finishes loading lets the next one start, so the
   // whole gallery fills in ahead of the visitor, one photo at a time (never all at once).
   const [eagerUntil, setEagerUntil] = useState(EAGER_PHOTOS - 1);
+  // Every step of that filling-in redraws the gallery, which would make the opening glide
+  // stutter, so it waits while the page is gliding and catches up afterwards.
+  const fillRef = useRef({ held: false, until: EAGER_PHOTOS - 1 });
+  const fillUntil = useCallback((index: number) => {
+    const fill = fillRef.current;
+    fill.until = Math.max(fill.until, index);
+    if (!fill.held) setEagerUntil(fill.until);
+  }, []);
+  const holdFill = useCallback((held: boolean) => {
+    const fill = fillRef.current;
+    fill.held = held;
+    if (!held) setEagerUntil(fill.until);
+  }, []);
   // The flip-through opening, shown when the gallery is opened directly (see GalleryFlipIntro).
   const [flipping, setFlipping] = useState(false);
   // As the cover starts growing: names rise, side labels slide in, but the page's own cover
@@ -145,6 +198,9 @@ export default function GalleryView({
     }
     setFlipping(false);
   }, []);
+  const hasSong = Boolean(gallery.song);
+  const songPlayer = useSongPlayer(gallery.song);
+  const [songButtonInView, setSongButtonInView] = useState(true);
   const [firstName, secondName] = gallery.title.split(" & ");
   const position = galleries.findIndex(({ slug }) => slug === gallery.slug);
   const nextGallery = galleries[(position + 1) % galleries.length];
@@ -198,8 +254,10 @@ export default function GalleryView({
       event.preventDefault();
       // Sideways movement follows the page's vertical scroll one-to-one.
       const from = lenis ? lenis.scroll : window.scrollY;
-      if (lenis) lenis.scrollTo(from + offset(target), { duration: 1 });
-      else window.scrollTo({ top: from + offset(target), behavior: "smooth" });
+      // Never rests between the opening screen and the lined-up photos.
+      const to = Math.max(from + offset(target), lineUpRef.current);
+      if (lenis) lenis.scrollTo(to, { duration: 1 });
+      else window.scrollTo({ top: to, behavior: "smooth" });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -208,7 +266,7 @@ export default function GalleryView({
   // Phones: tapping a photo opens it in the viewer; tapping the names or cover screen glides on to the next.
   const handleTap = (event: React.MouseEvent<HTMLElement>) => {
     if (window.matchMedia(DESKTOP_QUERY).matches) return;
-    if ((event.target as HTMLElement).closest("a")) return;
+    if ((event.target as HTMLElement).closest("a, button, input")) return;
     const item = (event.target as HTMLElement).closest("[data-gallery-reveal]");
     const items = Array.from(stripRef.current?.children ?? []);
     const stripIndex = item ? items.indexOf(item) : -1;
@@ -313,6 +371,9 @@ export default function GalleryView({
     const currentScroll = () => (lenis ? lenis.scroll : window.scrollY);
 
     const measure = () => {
+      const lineUpBefore = lineUpRef.current;
+      const restingAtLineUp =
+        lineUpBefore > 0 && Math.abs(currentScroll() - lineUpBefore) < 2;
       if (isDesktop) {
         maxOffset = Math.max(track.scrollWidth - window.innerWidth, 0);
         section.style.height = `${maxOffset + window.innerHeight}px`;
@@ -327,6 +388,19 @@ export default function GalleryView({
           ? photo.offsetLeft + photo.offsetWidth / 2
           : photo.offsetTop + photo.offsetHeight / 2,
       );
+      lineUpRef.current = isDesktop
+        ? sectionTop + Math.min(strip.offsetLeft, maxOffset)
+        : 0;
+      // A resized window moves the line-up; stay on it rather than slipping off.
+      if (
+        restingAtLineUp &&
+        lenis &&
+        isDesktop &&
+        Math.abs(lineUpRef.current - lineUpBefore) > 1
+      ) {
+        lenis.resize();
+        lenis.scrollTo(lineUpRef.current, { immediate: true, force: true });
+      }
     };
 
     // The photo whose centre is nearest the middle of the screen is the current one.
@@ -421,8 +495,148 @@ export default function GalleryView({
     resizeObserver.observe(track);
     window.addEventListener("resize", measure);
 
+    let lastInteraction = performance.now();
+    const markInteraction = () => {
+      lastInteraction = performance.now();
+    };
+
+    /*
+     * Desktop: the opening screen (names and cover) and the lined-up photos are two resting
+     * places. One scroll, swipe or key press glides the whole way from one to the other, so
+     * the page never stops halfway between them.
+     */
+    let glideStarted = false;
+    /** The scroller unlocks itself if anything (the menu, say) cuts a glide short. */
+    const isGliding = () => glideStarted && Boolean(lenis?.isLocked);
+    let glideEnded = -Infinity;
+    /** Still the same unbroken run of wheel steps that set the glide off. */
+    let sameRun = false;
+    let lastWheel = { at: -Infinity, size: 0 };
+
+    let restTimer = 0;
+    const hold = () => {
+      window.clearTimeout(restTimer);
+      holdClips(true);
+      holdFill(true);
+    };
+    const release = () => {
+      window.clearTimeout(restTimer);
+      restTimer = window.setTimeout(() => {
+        holdClips(false);
+        holdFill(false);
+      }, CLIPS_REST_MS);
+    };
+
+    const glideTo = (target: number) => {
+      if (!lenis || lenis.isStopped || isGliding()) return;
+      glideStarted = true;
+      hold();
+      markInteraction();
+      lenis.scrollTo(target, {
+        duration: OPENING_GLIDE_S,
+        easing: easeGlide,
+        lock: true,
+        onComplete: () => {
+          glideStarted = false;
+          release();
+          glideEnded = performance.now();
+          markInteraction();
+        },
+      });
+    };
+
+    /** Where a move in this direction should glide to, or null when normal scrolling applies. */
+    const glideTarget = (forward: boolean) => {
+      const scroll = currentScroll();
+      const lineUp = lineUpRef.current;
+      if (scroll < sectionTop - 1) return null;
+      if (forward) return scroll < lineUp - 1 ? lineUp : null;
+      return scroll > sectionTop + 1 && scroll <= lineUp + 1
+        ? sectionTop
+        : null;
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (!lenis || lenis.isStopped || event.ctrlKey) return;
+      const delta =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+          ? event.deltaX
+          : event.deltaY;
+      if (!delta) return;
+      const now = performance.now();
+      const size = Math.abs(delta);
+      // Momentum arrives as a quick run of shrinking steps; a fresh scroll pauses or grows.
+      sameRun =
+        isGliding() ||
+        (sameRun &&
+          now - lastWheel.at < 120 &&
+          size <= Math.max(lastWheel.size * 1.2, 4));
+      const sinceGlide = now - glideEnded;
+      const momentum =
+        sameRun &&
+        (sinceGlide < MOMENTUM_MS ||
+          (sinceGlide < MOMENTUM_TAIL_MS && size < MOMENTUM_TAIL_PX));
+      lastWheel = { at: now, size };
+
+      const target = glideTarget(delta > 0);
+      if (!isGliding() && !momentum && target === null) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      markInteraction();
+      if (!isGliding() && !momentum && target !== null) glideTo(target);
+    };
+
+    const onGlideKey = (event: KeyboardEvent) => {
+      if (!lenis || lenis.isStopped) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (
+        (event.target as HTMLElement | null)?.closest(
+          "a, button, input, textarea, select, [contenteditable]",
+        )
+      )
+        return;
+      const back =
+        ["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key) ||
+        (event.key === " " && event.shiftKey);
+      const forward =
+        ["ArrowRight", "ArrowDown", "PageDown"].includes(event.key) ||
+        (event.key === " " && !event.shiftKey);
+      if (!back && !forward) return;
+      const target = glideTarget(forward);
+      if (!isGliding() && target === null) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (target !== null) glideTo(target);
+    };
+
+    // Scrolling back out of the photos, or a touch swipe or scrollbar drag that ends partway.
+    let lastScroll = currentScroll();
+    let movingForward = true;
+    const settleOpening = () => {
+      if (!lenis || lenis.isStopped || isGliding()) return;
+      const scroll = currentScroll();
+      if (scroll <= sectionTop + 1 || scroll >= lineUpRef.current - 1) return;
+      glideTo(movingForward ? lineUpRef.current : sectionTop);
+    };
+    const followScroll = () => {
+      const scroll = currentScroll();
+      if (scroll !== lastScroll) movingForward = scroll > lastScroll;
+      lastScroll = scroll;
+      render();
+      if (!movingForward && lenis?.isScrolling === "smooth") settleOpening();
+    };
+
+    if (isDesktop && lenis) {
+      window.addEventListener("wheel", onWheel, {
+        passive: false,
+        capture: true,
+      });
+      window.addEventListener("keydown", onGlideKey, { capture: true });
+      window.addEventListener("scrollend", settleOpening);
+    }
+
     const unsubscribeScroll = isDesktop
-      ? lenis?.on("scroll", render)
+      ? lenis?.on("scroll", followScroll)
       : undefined;
     if (!unsubscribeScroll)
       window.addEventListener("scroll", render, { passive: true });
@@ -443,10 +657,12 @@ export default function GalleryView({
 
     const restoreGestures = isDesktop ? allowHorizontalGestures() : () => {};
 
-    let lastInteraction = performance.now();
-    const markInteraction = () => {
-      lastInteraction = performance.now();
+    // Someone moving the mouse over the names may be heading for a button there.
+    const onPointerMove = () => {
+      if (glideTarget(true) !== null) markInteraction();
     };
+    if (isDesktop)
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
     if (isDesktop)
       INTERACTION_EVENTS.forEach((type) =>
         window.addEventListener(type, markInteraction, { passive: true }),
@@ -461,9 +677,16 @@ export default function GalleryView({
       const elapsed = now - previous;
       previous = now;
 
+      // A glide cut short (the menu opening, say) never reports finishing; let the clips go.
+      if (glideStarted && !isGliding()) {
+        glideStarted = false;
+        release();
+      }
+
       if (
         root.dataset.intro !== "done" ||
-        section.dataset.entered === undefined
+        section.dataset.entered === undefined ||
+        lenis?.isStopped
       ) {
         lastInteraction = now;
       }
@@ -471,9 +694,18 @@ export default function GalleryView({
       const scroll = currentScroll();
       const inGallery =
         scroll >= sectionTop - 1 && scroll < sectionTop + maxOffset - 1;
-      const idle = now - lastInteraction > AUTOSCROLL_IDLE_MS;
+      const onOpening = glideTarget(true) !== null;
+      const idle =
+        now - lastInteraction >
+        (hasSong && onOpening ? SONG_OPENING_IDLE_MS : AUTOSCROLL_IDLE_MS);
 
-      if (!reducedMotion && idle && inGallery) {
+      if (isGliding()) {
+        ramp = 0;
+      } else if (!reducedMotion && lenis && idle && onOpening) {
+        // Left alone on the opening screen: cross to the photos in one move, then drift.
+        ramp = 0;
+        glideTo(lineUpRef.current);
+      } else if (!reducedMotion && idle && inGallery) {
         ramp = Math.min(ramp + elapsed / AUTOSCROLL_RAMP_MS, 1);
         const step = ((AUTOSCROLL_SPEED * elapsed) / 1000) * ramp;
         if (lenis) {
@@ -501,15 +733,29 @@ export default function GalleryView({
       window.removeEventListener("resize", measure);
       unsubscribeScroll?.();
       window.removeEventListener("scroll", render);
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("keydown", onGlideKey, { capture: true });
+      window.removeEventListener("scrollend", settleOpening);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.clearTimeout(restTimer);
+      holdClips(false);
+      holdFill(false);
+      // Leaving mid-glide: release the scroll lock.
+      if (isGliding())
+        lenis?.scrollTo(lenis.scroll, { immediate: true, force: true });
       INTERACTION_EVENTS.forEach((type) =>
         window.removeEventListener(type, markInteraction),
       );
       restoreGestures();
     };
-  }, [lenis, isDesktop]);
+  }, [lenis, isDesktop, hasSong, holdFill]);
 
   return (
-    <section ref={sectionRef} className="relative bg-canvas text-ink">
+    <section
+      ref={sectionRef}
+      className="relative bg-(--gallery-bg) text-(--gallery-ink)"
+      style={galleryColorVars(gallery.background)}
+    >
       <h1 className="sr-only">{gallery.title}</h1>
       {flipping && (
         <GalleryFlipIntro
@@ -545,6 +791,9 @@ export default function GalleryView({
           </Link>
         </div>
       </div>
+      {gallery.song && (
+        <SongEdgeButton player={songPlayer} shown={!songButtonInView} />
+      )}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed bottom-16 left-3 z-50 text-paper mix-blend-difference md:bottom-12 md:left-5"
@@ -587,43 +836,48 @@ export default function GalleryView({
             data-gallery-snap
             className="relative flex h-svh w-full shrink-0 flex-col items-center justify-center px-8 text-center md:h-full md:w-[50vw]"
           >
-            <p
-              data-gallery-fade
-              style={{ "--i": 0 } as React.CSSProperties}
-              className="font-logo-sub text-[0.6875rem] leading-none tracking-[0.15em] uppercase md:text-xs"
-            >
-              {gallery.subtitle}
-            </p>
-            <p
-              aria-hidden="true"
-              className="mt-8 font-display text-6xl leading-[0.95] md:text-7xl lg:text-8xl"
-            >
-              <span className="-mx-[0.15em] -mt-[0.1em] -mb-[0.32em] block overflow-hidden px-[0.15em] pt-[0.1em] pb-[0.32em]">
-                <span
-                  data-gallery-line
-                  className="block"
-                  style={{ "--i": 1 } as React.CSSProperties}
+            {/* The location hangs above without taking space, so the names stay dead centre. */}
+            <div className="relative">
+              {gallery.song && (
+                <div
+                  data-gallery-fade
+                  style={{ "--i": 3 } as React.CSSProperties}
+                  className="absolute inset-x-0 bottom-full mb-10 md:mb-14"
                 >
-                  {firstName}
-                  {secondName && (
-                    <span className="ml-3 align-middle text-3xl md:text-4xl">
-                      &amp;
-                    </span>
-                  )}
-                </span>
-              </span>
-              {secondName && (
-                <span className="-mx-[0.15em] -mt-[0.1em] -mb-[0.32em] block overflow-hidden px-[0.15em] pt-[0.1em] pb-[0.32em]">
-                  <em
-                    data-gallery-line
-                    className="block italic"
-                    style={{ "--i": 2 } as React.CSSProperties}
-                  >
-                    {secondName}
-                  </em>
-                </span>
+                  <GalleryPlace gallery={gallery} />
+                </div>
               )}
-            </p>
+              <p
+                aria-hidden="true"
+                className="font-display text-6xl leading-[0.95] md:text-7xl lg:text-8xl"
+              >
+                <span className="-mx-[0.15em] -mt-[0.1em] -mb-[0.32em] block overflow-hidden px-[0.15em] pt-[0.1em] pb-[0.32em]">
+                  <span
+                    data-gallery-line
+                    className="block"
+                    style={{ "--i": 1 } as React.CSSProperties}
+                  >
+                    {firstName}
+                    {secondName && (
+                      <span className="ml-3 align-middle text-3xl md:text-4xl">
+                        &amp;
+                      </span>
+                    )}
+                  </span>
+                </span>
+                {secondName && (
+                  <span className="-mx-[0.15em] -mt-[0.1em] -mb-[0.32em] block overflow-hidden px-[0.15em] pt-[0.1em] pb-[0.32em]">
+                    <em
+                      data-gallery-line
+                      className="block italic"
+                      style={{ "--i": 2 } as React.CSSProperties}
+                    >
+                      {secondName}
+                    </em>
+                  </span>
+                )}
+              </p>
+            </div>
             <div
               aria-hidden="true"
               data-gallery-fade
@@ -640,23 +894,30 @@ export default function GalleryView({
                 />
               </span>
             </div>
-            {/* Bottom-right corner is CONTACT's on phones, so the location centres there instead. */}
-            <p
+            {/*
+             * The corner by the cover (centred on phones, where CONTACT has the right side) holds
+             * the location, or the song's button when there is one; the location then moves up
+             * above the names.
+             */}
+            <div
               data-gallery-fade
               style={{ "--i": 3 } as React.CSSProperties}
-              className="absolute inset-x-0 bottom-8 flex flex-col items-center gap-1.5 md:inset-x-auto md:right-10 md:bottom-12 md:items-end"
+              className={cn(
+                "absolute inset-x-0 flex justify-center md:inset-x-auto md:right-10",
+                gallery.song
+                  ? "bottom-5 md:bottom-10"
+                  : "bottom-8 md:bottom-12",
+              )}
             >
-              {realPlace(gallery.venue) && (
-                <span className="font-logo text-sm leading-none font-bold tracking-[-0.01em] uppercase md:text-base">
-                  {realPlace(gallery.venue)}
-                </span>
+              {gallery.song ? (
+                <SongButton
+                  player={songPlayer}
+                  onInView={setSongButtonInView}
+                />
+              ) : (
+                <GalleryPlace gallery={gallery} className="md:items-end" />
               )}
-              {realPlace(gallery.city) && (
-                <span className="font-display text-base leading-none italic md:text-lg">
-                  {realPlace(gallery.city)}
-                </span>
-              )}
-            </p>
+            </div>
           </div>
 
           <div
@@ -717,7 +978,7 @@ export default function GalleryView({
                     data-gallery-photo
                     onLoad={(event) => {
                       event.currentTarget.dataset.loaded = "";
-                      setEagerUntil((current) => Math.max(current, index + 1));
+                      fillUntil(index + 1);
                     }}
                     className="object-cover"
                   />

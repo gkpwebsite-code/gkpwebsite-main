@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { galleryColorVars } from "@/lib/gallery-color";
 import { useEffect, useRef } from "react";
 import { galleryHref, type Gallery } from "@/lib/constants";
 import { useLenis } from "@/lib/lenis";
@@ -126,9 +127,10 @@ export default function NextWedding({ gallery }: { gallery: Gallery }) {
       href={galleryHref(gallery.slug)}
       data-gallery-snap
       aria-label={`Next wedding: ${gallery.title}`}
-      // Own white ground: the inverting text below needs something to invert against inside
-      // the gallery's moving track.
-      className="relative flex h-svh w-full shrink-0 flex-col items-center justify-center overflow-hidden bg-canvas px-8 text-center md:h-full md:w-[50vw]"
+      // Own ground, in the next couple's colour: a lead into their gallery, and something for
+      // the inverting text below to invert against inside the gallery's moving track.
+      style={galleryColorVars(gallery.background)}
+      className="relative flex h-svh w-full shrink-0 flex-col items-center justify-center overflow-hidden bg-(--gallery-bg) px-8 text-center md:h-full md:w-[50vw]"
     >
       {/*
        * Heading and names sit above the hover photo and invert where they cross it, like MENU
