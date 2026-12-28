@@ -1,3 +1,4 @@
+import { preconnect } from "react-dom";
 import CookieConsent from "@/components/layout/CookieConsent";
 import Intro from "@/components/layout/Intro";
 import Navbar from "@/components/layout/Navbar";
@@ -14,6 +15,9 @@ export default async function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Photos come straight from Sanity; opening that connection early gets the first ones in sooner.
+  preconnect("https://cdn.sanity.io");
+
   // Contact details and social links from Sanity, shared with the menu, footer and pages.
   // Couples' covers (from Sanity) show through the footer's GAUTAM KHULLAR.
   const [settings, galleries] = await Promise.all([

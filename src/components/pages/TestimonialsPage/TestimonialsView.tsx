@@ -141,7 +141,7 @@ export default function TestimonialsView({
         <Reveal>
           <p className={LEGEND}>Testimonials</p>
         </Reveal>
-        <h1 className="mt-6 font-display text-[22vw] leading-[0.85] tracking-[-0.03em] md:text-[13vw]">
+        <h1 className="mt-6 font-display text-[16vw] leading-[0.9] tracking-[-0.03em] md:text-[7.5vw]">
           {content.headingLines.map((line, index, lines) => (
             <Reveal key={line} delay={100 + index * 140}>
               <span
@@ -161,7 +161,7 @@ export default function TestimonialsView({
       {/* The line couples say to us most, lit word by word as it passes. */}
       <section className={cn(GUTTER, "py-20 text-center md:py-[16svh]")}>
         <LitStatement
-          className="mx-auto max-w-[22ch] text-[8.5vw] leading-[1.12] tracking-[-0.01em] text-balance md:max-w-[24ch] md:text-[4.2vw]"
+          className="mx-auto max-w-[22ch] text-[6.8vw] leading-[1.2] tracking-[-0.01em] text-balance md:max-w-[24ch] md:text-[2.8vw]"
           text={`\u201C${content.featuredQuote}\u201D`}
         />
       </section>

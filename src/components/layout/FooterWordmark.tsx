@@ -27,7 +27,7 @@ function pickCovers(all: readonly string[]) {
 
 /**
  * The studio name as a window onto the portfolio: the photos only show through the letters, on
- * whichever footer colour is active (blend rules under [data-wordmark] in globals.css).
+ * the footer's own colour (blend rules under [data-wordmark] in globals.css).
  */
 export default function FooterWordmark({
   covers: allCovers,
@@ -84,7 +84,7 @@ export default function FooterWordmark({
       className="relative isolate mt-10 overflow-hidden md:mt-14"
     >
       {/* The outgoing photo stays opaque beneath the incoming one, so the letters never wash out mid-fade. */}
-      {/* Inset so a sub-pixel sliver of photo can't peek past the white plate's edge while scaling. */}
+      {/* Inset so a sub-pixel sliver of photo can't peek past the plate's edge while scaling. */}
       {/* Isolated so the photos' own layering stays beneath the plate; shown in their true colours. */}
       <div className="absolute inset-0.5 isolate">
         {covers.slice(0, loaded + 1).map((src, index) => (

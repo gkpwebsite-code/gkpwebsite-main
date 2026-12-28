@@ -20,6 +20,7 @@ function itemKey() {
 /** Upload caps per field, so “Upload multiple…” can't overfill a limited list. */
 const FIELD_LIMITS: Record<string, number> = {
   covers: 4,
+  clips: 4,
   heroImages: 5,
   reelImages: 5,
   photos: 8,

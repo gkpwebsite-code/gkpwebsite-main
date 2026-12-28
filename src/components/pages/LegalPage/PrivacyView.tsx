@@ -46,8 +46,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>
           When you send an inquiry we receive what you choose to tell us: your
           names, email, phone or WhatsApp number, where you live, your role in
-          the wedding, dates, venue, the coverage you are interested in, how you
-          found us, your Instagram handle and your message.
+          the wedding, dates, venue, how you found us, your Instagram handle and
+          your message.
         </p>
         <p>
           When you browse, we see anonymous, aggregated statistics such as which

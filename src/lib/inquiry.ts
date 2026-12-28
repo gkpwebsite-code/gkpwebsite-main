@@ -2,7 +2,6 @@
 export const INQUIRY_OPTIONS = {
   role: ["Bride", "Groom", "Family", "Planner"],
   eventType: ["Wedding", "Pre-wedding", "Engagement", "Destination wedding"],
-  coverage: ["Photography", "Films", "Photography & films"],
   heardFrom: ["Instagram", "Wedding planner", "Friends & family", "Google"],
 } as const;
 
@@ -17,7 +16,6 @@ export const INQUIRY_FIELDS = [
   ["dateFrom", "From"],
   ["dateTo", "To"],
   ["venue", "Venue & city"],
-  ["coverage", "Coverage"],
   ["heardFrom", "Heard about us"],
   ["instagram", "Instagram"],
   ["message", "Their story"],

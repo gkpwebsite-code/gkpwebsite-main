@@ -448,11 +448,6 @@ export default function InquireView({
                 />
                 <InquireDates />
                 <Field name="venue" label="Venue & city" />
-                <Pills
-                  name="coverage"
-                  legend="Coverage"
-                  options={content.options.coverage}
-                />
               </div>
             </Chapter>
 

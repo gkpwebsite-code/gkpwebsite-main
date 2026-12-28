@@ -162,7 +162,7 @@ export default function GalleryFlipIntro({
       aria-hidden="true"
       className="pointer-events-auto fixed inset-0 z-[55]"
     >
-      <div ref={overlayRef} className="absolute inset-0 bg-canvas" />
+      <div ref={overlayRef} className="absolute inset-0 bg-(--gallery-bg)" />
       {/* Fixed-position print, sized like a photograph held at arm's length. */}
       <div
         ref={frameRef}

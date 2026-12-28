@@ -6,7 +6,10 @@ import {
   validateInquiry,
   type InquiryState,
 } from "@/lib/inquiry";
-import { buildInquiryEmailHtml } from "@/lib/inquiry-email";
+import {
+  buildInquiryEmailHtml,
+  buildInquiryEmailText,
+} from "@/lib/inquiry-email";
 
 const MAX_LENGTH = 5000;
 
@@ -70,6 +73,7 @@ export async function sendInquiry(
       reply_to: values.email,
       subject: `New inquiry — ${values.name}${values.dateFrom ? ` · ${values.dateFrom}` : ""}`,
       html: buildInquiryEmailHtml(values),
+      text: buildInquiryEmailText(values),
     }),
   });
 

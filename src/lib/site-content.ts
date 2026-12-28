@@ -194,7 +194,6 @@ export type InquireContent = {
   options: {
     role: string[];
     eventType: string[];
-    coverage: string[];
     heardFrom: string[];
   };
   photos: InquirePhoto[];
@@ -206,7 +205,6 @@ type SanityInquirePage = {
   replyNote?: string | null;
   roleOptions?: (string | null)[] | null;
   eventTypeOptions?: (string | null)[] | null;
-  coverageOptions?: (string | null)[] | null;
   heardFromOptions?: (string | null)[] | null;
   photos?: SanityImageRef[] | null;
 };
@@ -256,7 +254,6 @@ export async function getInquirePage(
     options: {
       role: pickList(doc?.roleOptions, INQUIRY_OPTIONS.role),
       eventType: pickList(doc?.eventTypeOptions, INQUIRY_OPTIONS.eventType),
-      coverage: pickList(doc?.coverageOptions, INQUIRY_OPTIONS.coverage),
       heardFrom: pickList(doc?.heardFromOptions, INQUIRY_OPTIONS.heardFrom),
     },
     photos,

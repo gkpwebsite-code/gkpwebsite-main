@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   FOOTER_LINKS,
   LEGAL_LINKS,
@@ -10,7 +10,6 @@ import {
   WEBSITE_CREDIT,
 } from "@/lib/constants";
 import RollingWord from "@/components/common/RollingWord";
-import FooterPalettePicker from "./FooterPalettePicker";
 import FooterWordmark from "./FooterWordmark";
 import { useLenis } from "@/lib/lenis";
 import { phoneHref } from "@/lib/site-settings";
@@ -35,19 +34,8 @@ export default function SiteFooter({
 }) {
   const pathname = usePathname();
   const footerRef = useRef<HTMLElement>(null);
-  const [onScreen, setOnScreen] = useState(false);
   const lenis = useLenis();
   const contact = useSiteSettings();
-
-  useEffect(() => {
-    const footer = footerRef.current;
-    if (!footer) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setOnScreen(entry.isIntersecting),
-    );
-    observer.observe(footer);
-    return () => observer.disconnect();
-  }, [pathname]);
 
   // The moment the footer's top edge comes up into view, the corner GK monogram fades away.
   useEffect(() => {
@@ -236,7 +224,6 @@ export default function SiteFooter({
       </div>
 
       <FooterWordmark covers={wordmarkCovers} />
-      <FooterPalettePicker visible={onScreen} />
     </footer>
   );
 }

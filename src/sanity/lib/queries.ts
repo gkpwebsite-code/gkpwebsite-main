@@ -10,11 +10,13 @@ export const COUPLES_QUERY = defineQuery(`
     venue,
     city,
     placeBackground,
+    galleryColor,
     order,
     categories,
     cover,
     covers,
     clips[]{ asset->{ url, originalFilename, mimeType, size } },
+    song{ title, artist, "url": file.asset->url },
     images
   }
 `);
@@ -29,11 +31,13 @@ export const COUPLE_BY_SLUG_QUERY = defineQuery(`
     venue,
     city,
     placeBackground,
+    galleryColor,
     order,
     categories,
     cover,
     covers,
     clips[]{ asset->{ url, originalFilename, mimeType, size } },
+    song{ title, artist, "url": file.asset->url },
     images
   }
 `);
@@ -82,7 +86,7 @@ export const ABOUT_TEXT_QUERY = defineQuery(`
 export const INQUIRE_PAGE_QUERY = defineQuery(`
   *[_id == "inquirePage"][0] {
     headingLines, intro, replyNote,
-    roleOptions, eventTypeOptions, coverageOptions, heardFromOptions,
+    roleOptions, eventTypeOptions, heardFromOptions,
     photos[]{ asset, crop, hotspot }
   }
 `);

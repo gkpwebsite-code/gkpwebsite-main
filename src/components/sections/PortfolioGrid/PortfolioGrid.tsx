@@ -43,8 +43,8 @@ const frameClass = (active: boolean, previous: boolean) =>
   );
 
 /**
- * Up to four still covers, plus any clips, shuffled into a fresh order on every page load.
- * Videos are optional — just another frame in the mix when a couple has them.
+ * Up to four still covers and any clips, taking turns (photo, clip, photo, clip…) in a fresh
+ * order on every page load. Couples without clips simply turn through their photos.
  */
 function TileMedia({ gallery, index }: { gallery: Gallery; index: number }) {
   const pool = useMemo(() => coverPool(gallery), [gallery]);
@@ -61,23 +61,13 @@ function TileMedia({ gallery, index }: { gallery: Gallery; index: number }) {
 
   useEffect(() => {
     loaded.current = new Set();
-    let ordered = pool.length < 2 ? [...pool] : shuffleCoverFrames(pool);
-    // Keep the painted cover as frame 0 so the intro rise never remounts mid-animation.
-    if (ordered.length > 1) {
-      const coverIndex = ordered.findIndex(
-        (frame) => frame.kind === "image" && frame.src === gallery.cover,
-      );
-      if (coverIndex > 0) {
-        const [cover] = ordered.splice(coverIndex, 1);
-        ordered = [cover, ...ordered];
-      }
-    }
+    const ordered = shuffleCoverFrames(pool);
     const id = window.setTimeout(() => {
       setFrames(ordered);
       setTurn({ shown: 0, previous: -1, reach: 0 });
     }, 0);
     return () => window.clearTimeout(id);
-  }, [gallery.cover, gallery.slug, pool]);
+  }, [pool]);
 
   useEffect(() => {
     const root = rootRef.current;

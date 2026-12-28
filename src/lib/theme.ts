@@ -18,13 +18,13 @@ export const colors = {
   accent: "#6B6B6B",
   /** Muted captions, eyebrows, metadata */
   muted: "#8A8A8A",
-  /** Full-screen menu colours; values come from the active palette in src/lib/palettes.ts */
-  "menu-bg": "var(--menu-bg)",
-  "menu-text": "var(--menu-text)",
-  "menu-accent": "var(--menu-accent)",
-  /** Footer colours; values come from the active footer palette in src/lib/palettes.ts */
-  "footer-bg": "var(--footer-bg)",
-  "footer-text": "var(--footer-text)",
+  /** Oxblood Velvet: the full-screen menu */
+  "menu-bg": "#3E1A1C",
+  "menu-text": "#F1E5DC",
+  "menu-accent": "#D2A88A",
+  /** Oxblood Velvet: the footer */
+  "footer-bg": "#3E1A1C",
+  "footer-text": "#F1E5DC",
 } as const;
 
 export type ColorName = keyof typeof colors;

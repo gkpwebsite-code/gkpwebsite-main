@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import RollingWord from "@/components/common/RollingWord";
-import { LEGAL_LINKS, ROUTES, SITE_NAME } from "@/lib/constants";
+import { ROUTES } from "@/lib/constants";
 import { GK_MASK } from "@/lib/monogram";
 import { cn } from "@/lib/utils";
-import PalettePicker from "./PalettePicker";
 import { useSiteSettings } from "./SiteSettingsProvider";
 
 /** Panel unveils top-down; its contents rise in once it is mostly drawn. */
@@ -151,9 +150,10 @@ export default function Menu({
         )}
       />
 
-      <div className="group/menu relative flex h-full flex-col justify-between px-3 pt-36 pb-4 md:px-5 md:pt-40 md:pr-24 md:pb-8">
-        {/* Top right: the way in, with when you're taking bookings. */}
-        <div className="self-end pr-9 text-right md:pr-0">
+      <div className="group/menu relative flex h-full flex-col justify-between px-3 pt-36 pb-4 md:justify-end md:px-5 md:pt-28 md:pr-24 md:pb-8">
+        {/* Top right: the way in, when you're taking bookings, and where to follow.
+            Out of the flow on desktop, so short screens still fit the studio row. */}
+        <div className="self-end pr-9 text-right md:absolute md:top-40 md:right-24 md:z-10 md:pr-0">
           <Rise open={open} order={0} className="-my-[0.04em] py-[0.04em]">
             <Link
               href={ROUTES.CONTACT}
@@ -178,6 +178,28 @@ export default function Menu({
               </p>
             </Rise>
           )}
+          {socialLinks.length > 0 && (
+            <Rise open={open} order={2} className="mt-5 md:mt-7">
+              <ul
+                aria-label="Follow us"
+                className="flex flex-wrap justify-end gap-x-5 gap-y-1 md:gap-x-8"
+              >
+                {socialLinks.map((social) => (
+                  <li key={social.name}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      tabIndex={tabIndex}
+                      className={cn(VALUE, UNDERLINE)}
+                    >
+                      {social.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Rise>
+          )}
         </div>
 
         <div>
@@ -197,7 +219,7 @@ export default function Menu({
                       onClick={onClose}
                       aria-label={page.label}
                       aria-current={here ? "page" : undefined}
-                      style={riseDelay(open, index + 2)}
+                      style={riseDelay(open, index + 3)}
                       data-menu-link
                       className={cn(
                         riseClass(open),
@@ -219,10 +241,10 @@ export default function Menu({
             </ul>
           </nav>
 
-          {/* Studio row: how to write, where to follow, where we are and the time there. */}
-          <Rise open={open} order={PAGES.length + 2} className="mt-8 md:mt-10">
+          {/* Studio row: how to write, where we are and the time there. */}
+          <Rise open={open} order={PAGES.length + 3} className="mt-8 md:mt-10">
             <div className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-menu-text/15 pt-5 md:flex md:items-start md:gap-x-14 md:pt-7 lg:gap-x-20">
-              <div className="col-span-2 min-w-0">
+              <div className="col-span-2 min-w-0 md:shrink-0">
                 <span className={LABEL}>Write to us</span>
                 <a
                   href={`mailto:${email}`}
@@ -231,25 +253,6 @@ export default function Menu({
                 >
                   {email}
                 </a>
-              </div>
-
-              <div>
-                <span className={LABEL}>Follow</span>
-                <ul className="flex gap-x-4 md:block">
-                  {socialLinks.map((social) => (
-                    <li key={social.name}>
-                      <a
-                        href={social.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        tabIndex={tabIndex}
-                        className={cn(VALUE, UNDERLINE)}
-                      >
-                        {social.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
               </div>
 
               <div>
@@ -262,37 +265,19 @@ export default function Menu({
                 </p>
               </div>
 
-              <div className="col-span-2 flex items-end justify-between gap-6 md:ml-auto md:flex-col md:items-end md:self-stretch">
-                <div className="hidden md:block">
-                  <PalettePicker tabIndex={tabIndex} />
-                </div>
-                <ul className="flex flex-wrap gap-x-5 gap-y-2 font-logo-sub text-[0.5625rem] leading-none tracking-[0.12em] text-menu-text/35 uppercase md:justify-end md:text-[0.6875rem]">
-                  {LEGAL_LINKS.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        tabIndex={tabIndex}
-                        onClick={onClose}
-                        className="transition-colors hover:text-menu-accent"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                  <li>
-                    &copy; {new Date().getFullYear()}
-                    <span className="hidden md:inline"> {SITE_NAME}</span>
-                  </li>
-                </ul>
+              <div className="self-end text-right md:ml-auto">
+                <Link
+                  href={ROUTES.PRIVACY}
+                  tabIndex={tabIndex}
+                  onClick={onClose}
+                  className="font-logo-sub text-[0.5625rem] leading-none tracking-[0.12em] text-menu-text/35 uppercase transition-colors hover:text-menu-accent md:text-[0.6875rem]"
+                >
+                  Privacy Policy
+                </Link>
               </div>
             </div>
           </Rise>
         </div>
-      </div>
-
-      {/* Phones: the colour picker sits under the logo, clear of the links. */}
-      <div className="absolute top-24 left-3 md:hidden">
-        <PalettePicker tabIndex={tabIndex} />
       </div>
     </div>
   );
