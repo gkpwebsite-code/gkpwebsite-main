@@ -33,7 +33,7 @@ function accept() {
   listeners.forEach((listener) => listener());
 }
 
-/** Bottom-right cookie notice, tucked beside the vertical CONTACT label; once accepted it never returns. */
+/** Cookie notice at the bottom of the screen; once accepted it never returns. */
 export default function CookieConsent() {
   const visible = useSyncExternalStore(subscribe, shouldShow, () => false);
 
@@ -44,9 +44,9 @@ export default function CookieConsent() {
       aria-hidden={!visible}
       inert={!visible}
       data-visible={visible ? "" : undefined}
-      // Phones: a compact card lifted above the bottom row, so the GK monogram (and gallery
-      // counter) on the left and the vertical CONTACT label on the right stay uncovered.
-      className="pointer-events-none fixed right-12 bottom-[6.75rem] left-3 z-[45] translate-y-6 rounded-2xl bg-paper px-4 py-3.5 text-ink opacity-0 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 sm:left-auto sm:w-[26rem] md:right-20 md:bottom-12 md:rounded-[1.75rem] md:p-8 lg:right-24"
+      // Phones: a full-width card at the very bottom, over the monogram and side labels, since
+      // one tap puts it away for good. Larger screens keep it beside the CONTACT label.
+      className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[52] translate-y-6 rounded-2xl bg-paper px-4 py-3.5 text-ink opacity-0 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 sm:left-auto sm:w-[26rem] md:right-20 md:bottom-12 md:z-[45] md:rounded-[1.75rem] md:p-8 lg:right-24"
     >
       <h2 className="font-logo text-sm leading-none font-bold tracking-[-0.01em] uppercase md:text-xl">
         Cookie &amp; privacy

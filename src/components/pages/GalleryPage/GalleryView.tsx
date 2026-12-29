@@ -102,6 +102,8 @@ function buildStrip(
   return items;
 }
 
+/** Phones: how finely the stretch from the last photo to the next wedding is divided. */
+const COAST_STOPS = 30;
 /** Photos loaded straight away; the rest follow one after another in the background. */
 const EAGER_PHOTOS = 3;
 
@@ -204,6 +206,12 @@ export default function GalleryView({
   const [firstName, secondName] = gallery.title.split(" & ");
   const position = galleries.findIndex(({ slug }) => slug === gallery.slug);
   const nextGallery = galleries[(position + 1) % galleries.length];
+  /** Half the last photo's height on a phone, in vw (a closing film clip is assumed 9:16). */
+  const lastItem = strip.at(-1);
+  const lastHalfHeight =
+    lastItem?.kind === "photo"
+      ? (50 * lastItem.image.height) / lastItem.image.width
+      : (50 * 16) / 9;
 
   const closeLightbox = useCallback(
     (index: number) => {
@@ -830,7 +838,7 @@ export default function GalleryView({
         <div
           ref={trackRef}
           onClick={handleTap}
-          className="flex flex-col md:h-full md:w-max md:flex-row md:items-center md:will-change-transform"
+          className="relative flex flex-col md:h-full md:w-max md:flex-row md:items-center md:will-change-transform"
         >
           <div
             data-gallery-snap
@@ -978,7 +986,9 @@ export default function GalleryView({
                     data-gallery-photo
                     onLoad={(event) => {
                       event.currentTarget.dataset.loaded = "";
-                      fillUntil(index + 1);
+                      // Phones load photos as they near the screen; filling ahead would only
+                      // redraw the whole gallery mid-scroll.
+                      if (isDesktop) fillUntil(index + 1);
                     }}
                     className="object-cover"
                   />
@@ -988,7 +998,24 @@ export default function GalleryView({
           </div>
 
           {nextGallery.slug !== gallery.slug && (
-            <NextWedding gallery={nextGallery} />
+            <>
+              <NextWedding gallery={nextGallery} isDesktop={isDesktop} />
+              {/* Phones: resting points from the last photo, centred, to the end (see globals.css). */}
+              <div
+                aria-hidden="true"
+                data-gallery-coast
+                className="pointer-events-none absolute inset-x-0 bottom-[100lvh] md:hidden"
+                style={{ height: `calc(50lvh + ${lastHalfHeight}vw)` }}
+              >
+                {Array.from({ length: COAST_STOPS + 1 }, (_, i) => (
+                  <span
+                    key={i}
+                    className="absolute h-px w-full"
+                    style={{ top: `${(i / COAST_STOPS) * 100}%` }}
+                  />
+                ))}
+              </div>
+            </>
           )}
         </div>
       </div>
