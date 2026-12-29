@@ -1,27 +1,18 @@
-import { SITE_NAME, SITE_URL } from "@/lib/constants";
-import { getSeo, getSiteSettings } from "@/lib/site-content";
+import JsonLd from "@/components/seo/JsonLd";
+import { getGalleries } from "@/lib/galleries";
+import { studioGraph } from "@/lib/seo";
+import { getAboutText, getSeo, getSiteSettings } from "@/lib/site-content";
 
-/** Tells search engines who the studio is, including its social profiles from Sanity. */
+/** Tells search engines and AI assistants who the studio is, from what Sanity holds. */
 export default async function StructuredData() {
-  const [{ socialLinks }, { siteDescription }] = await Promise.all([
+  const [settings, seo, { awards }, galleries] = await Promise.all([
     getSiteSettings(),
     getSeo(),
+    getAboutText(),
+    getGalleries(),
   ]);
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: SITE_NAME,
-    description: siteDescription,
-    url: SITE_URL,
-    sameAs: socialLinks.map((link) => link.href),
-  };
-
+  const image = seo.shareImage ?? galleries[0].cover;
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
-      }}
-    />
+    <JsonLd data={studioGraph(settings, seo.siteDescription, awards, image)} />
   );
 }

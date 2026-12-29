@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import InquireView from "@/components/pages/InquirePage/InquireView";
+import JsonLd from "@/components/seo/JsonLd";
+import { ROUTES } from "@/lib/constants";
+import { simplePageGraph } from "@/lib/seo";
 import { getGalleries } from "@/lib/galleries";
 import { getFaq, getInquirePage, getSeo } from "@/lib/site-content";
 
@@ -12,5 +15,10 @@ export default async function Page() {
     getFaq(),
     getGalleries().then(getInquirePage),
   ]);
-  return <InquireView faq={faq} content={content} />;
+  return (
+    <>
+      <JsonLd data={simplePageGraph("ContactPage", ROUTES.CONTACT)} />
+      <InquireView faq={faq} content={content} />
+    </>
+  );
 }

@@ -332,7 +332,7 @@ export default function InquireView({
                     )}
                     style={{ "--i": index } as React.CSSProperties}
                   >
-                    {line}
+                    {line}{" "}
                   </span>
                 </span>
               ))}

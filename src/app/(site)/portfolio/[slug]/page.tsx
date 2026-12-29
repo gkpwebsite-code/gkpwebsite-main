@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GalleryView from "@/components/pages/GalleryPage/GalleryView";
-import {
-  galleryHref,
-  SITE_NAME,
-  SITE_URL,
-  type Gallery,
-} from "@/lib/constants";
+import JsonLd from "@/components/seo/JsonLd";
+import { galleryHref, SITE_NAME } from "@/lib/constants";
 import {
   getGalleries,
   getGalleryBySlug,
   getGallerySlugs,
 } from "@/lib/galleries";
-import { realPlace } from "@/lib/utils";
+import { galleryDescription, galleryGraph, galleryTitle } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const slugs = await getGallerySlugs();
@@ -21,67 +17,22 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** Placeholder text left in Sanity until the real details are filled in. */
-const real = realPlace;
-
-/** "Villa Balbiano, Lake Como" — whichever of the two are really filled in. */
-function placeOf(gallery: Gallery) {
-  return [real(gallery.venue), real(gallery.city)].filter(Boolean).join(", ");
-}
-
-function describe(gallery: Gallery) {
-  const place = placeOf(gallery);
-  return `The wedding of ${gallery.title}${place ? ` at ${place}` : ""}, photographed by ${SITE_NAME}.`;
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const gallery = await getGalleryBySlug(slug);
   if (!gallery) return {};
 
   return {
-    title: gallery.title,
-    description: describe(gallery),
+    title: galleryTitle(gallery),
+    description: galleryDescription(gallery),
     alternates: { canonical: galleryHref(gallery.slug) },
-    openGraph: { images: [gallery.cover] },
-  };
-}
-
-/**
- * Tells search engines what this page is: a photo gallery of one wedding, where it happened and
- * who photographed it, with its photographs, so it can surface for searches like
- * "wedding photographer Udaipur".
- */
-function galleryStructuredData(gallery: Gallery) {
-  const url = new URL(galleryHref(gallery.slug), SITE_URL).toString();
-  const venue = real(gallery.venue);
-  const city = real(gallery.city);
-  const photos = [gallery.cover, ...gallery.images.map(({ src }) => src)].slice(
-    0,
-    20,
-  );
-  return {
-    "@context": "https://schema.org",
-    "@type": "ImageGallery",
-    name: `${gallery.subtitle} ${gallery.title}`,
-    description: describe(gallery),
-    url,
-    image: photos,
-    ...(venue || city
-      ? {
-          contentLocation: {
-            "@type": "Place",
-            name: venue ?? city,
-            ...(city
-              ? { address: { "@type": "PostalAddress", addressLocality: city } }
-              : {}),
-          },
-        }
-      : {}),
-    author: {
-      "@type": "ProfessionalService",
-      name: SITE_NAME,
-      url: SITE_URL,
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      url: galleryHref(gallery.slug),
+      images: [
+        { url: gallery.cover, alt: `${gallery.title} on their wedding day` },
+      ],
     },
   };
 }
@@ -96,15 +47,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(galleryStructuredData(gallery)).replace(
-            /</g,
-            "\\u003c",
-          ),
-        }}
-      />
+      <JsonLd data={galleryGraph(gallery)} />
       <GalleryView gallery={gallery} galleries={galleries} />
     </>
   );

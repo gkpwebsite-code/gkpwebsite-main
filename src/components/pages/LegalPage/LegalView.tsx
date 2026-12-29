@@ -49,7 +49,7 @@ function formatDate(value: string) {
 }
 
 /**
- * A legal page written in Sanity (Privacy policy, Terms & conditions), set like the rest of the
+ * A legal page written in Sanity (the Privacy policy), set like the rest of the
  * site: the title with its last word in italics, then numbered sections.
  */
 export default function LegalView({

@@ -152,7 +152,7 @@ export default function AboutHero({
                 className={index ? "block pl-[1em] italic" : "block"}
                 style={{ "--i": index + 1 } as React.CSSProperties}
               >
-                {word}
+                {word}{" "}
               </span>
             </span>
           ))}

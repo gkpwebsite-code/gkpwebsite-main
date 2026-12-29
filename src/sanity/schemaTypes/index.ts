@@ -3,7 +3,7 @@ import { aboutPage } from "./aboutPage";
 import { couple } from "./couple";
 import { faqPage } from "./faqPage";
 import { inquirePage } from "./inquirePage";
-import { privacyPage, termsPage } from "./legalPages";
+import { privacyPage } from "./legalPages";
 import { notFoundPage } from "./notFoundPage";
 import { seoSettings } from "./seoSettings";
 import { siteSettings } from "./siteSettings";
@@ -16,7 +16,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   testimonialsPage,
   faqPage,
   privacyPage,
-  termsPage,
   notFoundPage,
   siteSettings,
   seoSettings,

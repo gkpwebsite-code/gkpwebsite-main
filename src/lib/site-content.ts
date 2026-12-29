@@ -1,6 +1,6 @@
 import type { PortableTextBlock } from "next-sanity";
 import { cache } from "react";
-import { galleryHref, GALLERIES, type Gallery } from "@/lib/constants";
+import { galleryHref, GALLERIES, ROUTES, type Gallery } from "@/lib/constants";
 import { FAQ } from "@/lib/faq";
 import { INQUIRY_OPTIONS } from "@/lib/inquiry";
 import {
@@ -406,7 +406,7 @@ type SanityLegalPage = {
 
 /** The page's text from Sanity, or null to keep the built-in page until sections are written. */
 export async function getLegalPage(
-  id: "privacyPage" | "termsPage",
+  id: "privacyPage",
 ): Promise<LegalContent | null> {
   const doc = await fetchOrNull<SanityLegalPage>(LEGAL_PAGE_QUERY, { id });
   const sections = (doc?.sections ?? []).flatMap((section) =>
@@ -441,22 +441,33 @@ export async function getNotFound(): Promise<NotFoundContent> {
 /* ------------------------------ Google & sharing ----------------------------- */
 
 type SanitySeo = {
+  homeTitle?: string | null;
   siteDescription?: string | null;
   shareImage?: SanityImageRef;
 } & Partial<
   Record<SeoPage, { title?: string | null; description?: string | null } | null>
 >;
 
+const SEO_PATHS: Record<SeoPage, string> = {
+  about: ROUTES.ABOUT,
+  testimonials: ROUTES.TESTIMONIALS,
+  faq: ROUTES.FAQ,
+  inquire: ROUTES.CONTACT,
+  privacy: ROUTES.PRIVACY,
+};
+
 /** Site description, share image and per-page titles for search engines and link previews. */
 export const getSeo = cache(async () => {
   const doc = await fetchOrNull<SanitySeo>(SEO_QUERY);
   const page = (name: SeoPage) => ({
+    alternates: { canonical: SEO_PATHS[name] },
     title: pick(doc?.[name]?.title, SEO_TEXT.pages[name].title),
     description:
       pick(doc?.[name]?.description, SEO_TEXT.pages[name].description) ||
       undefined,
   });
   return {
+    homeTitle: pick(doc?.homeTitle, SEO_TEXT.homeTitle),
     siteDescription: pick(doc?.siteDescription, SEO_TEXT.siteDescription),
     /** 1200×630 share image from Sanity, or null to keep the generated one. */
     shareImage: doc?.shareImage?.asset?._ref

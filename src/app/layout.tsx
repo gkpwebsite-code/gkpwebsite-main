@@ -22,7 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
+      locale: "en_IN",
     },
+    twitter: { card: "summary_large_image" },
   };
 }
 

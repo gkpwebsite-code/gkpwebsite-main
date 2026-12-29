@@ -74,29 +74,42 @@ export const NOT_FOUND_TEXT = {
   buttonLabel: "Back to photos",
 };
 
-/** Page titles and descriptions for Google and link previews. */
+/**
+ * Page titles and descriptions for Google and link previews. Aimed at luxury destination
+ * weddings, in India and internationally, rather than at one city. Page titles are followed by
+ * the studio's name.
+ */
 export const SEO_TEXT = {
+  homeTitle:
+    "Gautam Khullar Photography | Luxury Destination Wedding Photographer",
   siteDescription:
-    "Editorial wedding photography — cinematic storytelling, light, and lasting stories.",
+    "Luxury wedding photography and films for destination weddings in India and around the world. Candid, editorial stories by Gautam Khullar Photography.",
   pages: {
-    about: { title: "About", description: "" },
-    testimonials: {
-      title: "Testimonials",
+    about: {
+      title: "Luxury Weddings, India & Worldwide",
       description:
-        "Couples photographed by Gautam Khullar Photography, in their own words.",
+        "A quiet eye on a loud day. How we photograph luxury and destination weddings across India and the world: close, unhurried and true to how it happened.",
+    },
+    testimonials: {
+      title: "Kind Words from Our Couples",
+      description:
+        "Couples on being photographed by Gautam Khullar Photography: candid, editorial stories of luxury weddings in India and abroad.",
     },
     faq: {
-      title: "FAQ",
+      title: "Destination Wedding Photography FAQ",
       description:
-        "Booking, travel, coverage, delivery and albums: the questions couples ask Gautam Khullar Photography most.",
+        "When to book, how to secure your date, travel for destination weddings in India and abroad, films, albums and delivery: your questions, answered.",
     },
-    inquire: { title: "Inquire", description: "" },
+    inquire: {
+      title: "Check Your Wedding Date",
+      description:
+        "Planning a luxury wedding in India or abroad? Share your dates and destination with Gautam Khullar Photography. We travel worldwide and reply within 24 hours.",
+    },
     privacy: {
       title: "Privacy Policy",
       description:
         "How Gautam Khullar Photography collects, uses and protects the details you share through this website.",
     },
-    terms: { title: "Terms & Conditions", description: "" },
   },
 } as const;
 

@@ -764,7 +764,9 @@ export default function GalleryView({
       className="relative bg-(--gallery-bg) text-(--gallery-ink)"
       style={galleryColorVars(gallery.background)}
     >
-      <h1 className="sr-only">{gallery.title}</h1>
+      <h1 className="sr-only">
+        {`The wedding of ${gallery.title}, by Gautam Khullar Photography`}
+      </h1>
       {flipping && (
         <GalleryFlipIntro
           gallery={gallery}
@@ -973,7 +975,7 @@ export default function GalleryView({
                 >
                   <Image
                     src={image.src}
-                    alt={`${gallery.title}, photograph ${index + 1}`}
+                    alt={`${gallery.title} wedding, photograph ${index + 1}`}
                     fill
                     quality={90}
                     sizes={imageSizes(image)}

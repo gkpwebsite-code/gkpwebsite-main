@@ -49,6 +49,18 @@ export const seoSettings = defineType({
   ],
   fields: [
     defineField({
+      name: "homeTitle",
+      title: "Home page title",
+      type: "string",
+      group: "site",
+      description:
+        "The headline Google shows for the home page. Keep the studio's name first, then what couples search for.",
+      validation: (rule) =>
+        rule
+          .max(70)
+          .warning("Google cuts titles longer than about 60 characters."),
+    }),
+    defineField({
       name: "siteDescription",
       title: "Site description",
       type: "text",
@@ -76,9 +88,8 @@ export const seoSettings = defineType({
     pageSeo("faq", "FAQ page", "FAQ"),
     pageSeo("inquire", "Inquiry page", "Inquire"),
     pageSeo("privacy", "Privacy policy", "Privacy Policy"),
-    pageSeo("terms", "Terms & conditions", "Terms & Conditions"),
   ].map((field) =>
-    field.name === "siteDescription" || field.name === "shareImage"
+    ["homeTitle", "siteDescription", "shareImage"].includes(field.name)
       ? field
       : { ...field, group: "pages" },
   ),

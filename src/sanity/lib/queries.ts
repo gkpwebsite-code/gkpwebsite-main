@@ -90,7 +90,7 @@ export const INQUIRE_PAGE_QUERY = defineQuery(`
   }
 `);
 
-/** Privacy policy or Terms & conditions, by document id. */
+/** The privacy policy, by document id. */
 export const LEGAL_PAGE_QUERY = defineQuery(`
   *[_id == $id][0] { intro, lastUpdated, sections[]{ title, body } }
 `);
@@ -102,5 +102,5 @@ export const NOT_FOUND_QUERY = defineQuery(`
 
 /** Titles, descriptions and the share image for Google and link previews. */
 export const SEO_QUERY = defineQuery(`
-  *[_id == "seoSettings"][0] { siteDescription, shareImage, about, testimonials, faq, inquire, privacy, terms }
+  *[_id == "seoSettings"][0] { homeTitle, siteDescription, shareImage, about, testimonials, faq, inquire, privacy }
 `);

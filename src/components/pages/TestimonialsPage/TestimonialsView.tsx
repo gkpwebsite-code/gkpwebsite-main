@@ -151,7 +151,7 @@ export default function TestimonialsView({
                   index > 0 && index === lines.length - 1 && "italic",
                 )}
               >
-                {line}
+                {line}{" "}
               </span>
             </Reveal>
           ))}
