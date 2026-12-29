@@ -2,7 +2,7 @@ import { LockIcon } from "@sanity/icons/Lock";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { richText } from "./fields";
 
-/** Fields shared by the Privacy policy and Terms & conditions pages. */
+/** Fields of the Privacy policy page. */
 const legalFields = [
   defineField({
     name: "intro",
@@ -59,19 +59,6 @@ export const privacyPage = defineType({
   preview: {
     prepare() {
       return { title: "Privacy policy" };
-    },
-  },
-});
-
-export const termsPage = defineType({
-  name: "termsPage",
-  title: "Terms & conditions",
-  type: "document",
-  icon: LockIcon,
-  fields: legalFields,
-  preview: {
-    prepare() {
-      return { title: "Terms & conditions" };
     },
   },
 });

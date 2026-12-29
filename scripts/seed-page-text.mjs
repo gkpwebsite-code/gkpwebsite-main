@@ -191,7 +191,6 @@ tx.createIfNotExists({
   lastUpdated: "2026-10-12",
   sections: PRIVACY_SECTIONS,
 });
-tx.createIfNotExists({ _id: "termsPage", _type: "termsPage" });
 tx.createIfNotExists({
   _id: "notFoundPage",
   _type: "notFoundPage",
@@ -200,6 +199,7 @@ tx.createIfNotExists({
 tx.createIfNotExists({
   _id: "seoSettings",
   _type: "seoSettings",
+  homeTitle: SEO_TEXT.homeTitle,
   siteDescription: SEO_TEXT.siteDescription,
   ...Object.fromEntries(
     Object.entries(SEO_TEXT.pages).map(([page, value]) => [
@@ -253,5 +253,5 @@ tx.patch("siteSettings", (patch) =>
 
 await tx.commit();
 console.log(
-  "Done: inquirePage, privacyPage, termsPage, notFoundPage, seoSettings (created where missing); aboutPage, testimonialsPage, faqPage, siteSettings (empty fields filled).",
+  "Done: inquirePage, privacyPage, notFoundPage, seoSettings (created where missing); aboutPage, testimonialsPage, faqPage, siteSettings (empty fields filled).",
 );

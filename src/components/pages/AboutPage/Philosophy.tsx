@@ -75,7 +75,7 @@ function Heading({ lines }: { lines: readonly string[] }) {
             )}
             style={{ transitionDelay: `${index * 120}ms` }}
           >
-            {line}
+            {line}{" "}
           </span>
         </span>
       ))}

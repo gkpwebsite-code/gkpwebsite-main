@@ -22,7 +22,9 @@ const COLUMNS = 3;
 /** Rows loaded upfront; the second row already peeks into view on most laptop screens. */
 const EAGER_ROWS = 2;
 /** Deliberately larger than each tile's rendered width so the browser fetches oversampled, sharper copies. */
-const SIZES = "(min-width: 1024px) 50vw, 100vw";
+const SIZES = "(min-width: 1024px) 50vw, (min-width: 640px) 100vw, 75vw";
+/** The last couple of an odd number fills its row on phones and tablets. */
+const WIDE_SIZES = "(min-width: 1024px) 50vw, 100vw";
 const SWAP_MS = 450;
 
 /** How long each still holds before the next frame fades in. */
@@ -31,6 +33,8 @@ const HOLD_MS = 7500;
 const VIDEO_HOLD_MS = 12000;
 /** Extra wait before a tile's first turn, so neighbouring tiles never change together. */
 const STAGGER_MS = 900;
+/** Four steps keep tiles beside or above each other out of step, two or three to a row. */
+const STAGGER_STEPS = 4;
 
 const frameClass = (active: boolean, previous: boolean) =>
   cn(
@@ -46,7 +50,15 @@ const frameClass = (active: boolean, previous: boolean) =>
  * Up to four still covers and any clips, taking turns (photo, clip, photo, clip…) in a fresh
  * order on every page load. Couples without clips simply turn through their photos.
  */
-function TileMedia({ gallery, index }: { gallery: Gallery; index: number }) {
+function TileMedia({
+  gallery,
+  index,
+  sizes,
+}: {
+  gallery: Gallery;
+  index: number;
+  sizes: string;
+}) {
   const pool = useMemo(() => coverPool(gallery), [gallery]);
   // Stable first paint (still cover); shuffled once the browser takes over.
   const [frames, setFrames] = useState<readonly CoverFrame[]>(() =>
@@ -110,8 +122,7 @@ function TileMedia({ gallery, index }: { gallery: Gallery; index: number }) {
         // so neighbouring tiles never change together.
         const wait = started
           ? holdFor()
-          : HOLD_MS +
-            ((index % COLUMNS) + Math.floor(index / COLUMNS)) * STAGGER_MS;
+          : HOLD_MS + (index % STAGGER_STEPS) * STAGGER_MS;
         started = true;
         timer = window.setTimeout(tick, wait);
       } else {
@@ -176,7 +187,7 @@ function TileMedia({ gallery, index }: { gallery: Gallery; index: number }) {
               alt={i === 0 ? gallery.title : ""}
               fill
               quality={90}
-              sizes={SIZES}
+              sizes={sizes}
               loading={i === 0 && eager ? "eager" : "lazy"}
               fetchPriority={i === 0 && firstRow ? "high" : "auto"}
               onLoad={() => loaded.current.add(i)}
@@ -192,9 +203,12 @@ function TileMedia({ gallery, index }: { gallery: Gallery; index: number }) {
 function PortfolioTile({
   gallery,
   index,
+  wide,
 }: {
   gallery: Gallery;
   index: number;
+  /** Alone on the last row of a two-column grid, so it fills the row. */
+  wide: boolean;
 }) {
   const [ref, visible] = useReveal<HTMLAnchorElement>(0, "0px 0px 15% 0px");
   const delay = (index % COLUMNS) * 120;
@@ -204,7 +218,10 @@ function PortfolioTile({
       ref={ref}
       href={galleryHref(gallery.slug)}
       aria-label={gallery.title}
-      className="group relative -mr-px -mb-px block aspect-[3/4] overflow-hidden bg-canvas [content-visibility:auto]"
+      className={cn(
+        "group relative -mr-px -mb-px block aspect-[3/4] overflow-hidden bg-canvas [content-visibility:auto]",
+        wide && "max-lg:col-span-2",
+      )}
       style={{
         opacity: visible ? 1 : 0,
         transition: `opacity 1.2s ${EASE} ${delay}ms`,
@@ -215,7 +232,11 @@ function PortfolioTile({
         className="absolute inset-0"
         style={{ "--i": index } as React.CSSProperties}
       >
-        <TileMedia gallery={gallery} index={index} />
+        <TileMedia
+          gallery={gallery}
+          index={index}
+          sizes={wide ? WIDE_SIZES : SIZES}
+        />
       </div>
       <p
         aria-hidden="true"
@@ -248,8 +269,8 @@ function applyOrder(list: readonly Gallery[], order: readonly string[]) {
 const KEEP_APART: readonly (readonly string[])[] = [
   ["mouli-meet", "shyla-pranav"],
 ];
-/** The grid's column counts: phones, tablets, desktop. */
-const GRID_COLUMNS = [1, 2, 3] as const;
+/** The grid's column counts: phones and tablets, then desktop. */
+const GRID_COLUMNS = [2, 3] as const;
 const MIN_ROW_GAP = 2;
 
 /** True when positions a and b are at least MIN_ROW_GAP rows apart in every grid layout. */
@@ -347,7 +368,10 @@ export default function PortfolioGrid({
 
   return (
     <section className="bg-canvas">
-      <h1 className="sr-only">Portfolio</h1>
+      <h1 className="sr-only">
+        Gautam Khullar Photography: luxury destination wedding photographer,
+        India and worldwide
+      </h1>
       <div
         className="transition-opacity ease-in-out"
         style={{
@@ -358,12 +382,15 @@ export default function PortfolioGrid({
         {view === "index" ? (
           <PortfolioIndex galleries={galleries} />
         ) : galleries.length > 0 ? (
-          <div className="grid grid-cols-1 gap-0 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-0 lg:grid-cols-3">
             {galleries.map((gallery, index) => (
               <PortfolioTile
                 key={gallery.slug}
                 gallery={gallery}
                 index={index}
+                wide={
+                  index === galleries.length - 1 && galleries.length % 2 === 1
+                }
               />
             ))}
           </div>

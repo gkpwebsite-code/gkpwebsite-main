@@ -3,8 +3,6 @@
 export const SITE_NAME = "Gautam Khullar Photography";
 export const SITE_SHORT_NAME = "Gautam Khullar";
 export const SITE_TAGLINE = "Wedding Photography";
-export const SITE_DESCRIPTION =
-  "Editorial wedding photography — cinematic storytelling, light, and lasting stories.";
 /**
  * The site's public address, used for share images, the sitemap and links in emails. Set
  * NEXT_PUBLIC_SITE_URL once the real domain is live; until then Vercel's own production address
@@ -26,7 +24,6 @@ export const ROUTES = {
   CONTACT: "/inquire",
   FAQ: "/faq",
   PRIVACY: "/privacy-policy",
-  TERMS: "/terms",
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];
@@ -44,7 +41,6 @@ export const MENU_LINKS: readonly NavLink[] = [
 
 export const LEGAL_LINKS: readonly NavLink[] = [
   { label: "Privacy Policy", href: ROUTES.PRIVACY },
-  { label: "Terms & Conditions", href: ROUTES.TERMS },
 ];
 
 /** Footer page links. */
