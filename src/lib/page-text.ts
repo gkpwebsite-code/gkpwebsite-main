@@ -4,6 +4,26 @@
  * Safe to import anywhere (no Sanity or server code).
  */
 
+/** "As featured in" logos, shown until a list is set in Sanity. `ratio` is width over height. */
+export const PRESS = [
+  {
+    name: "Vogue India",
+    logo: "/images/press/vogue-india.svg",
+    ratio: 2.347,
+  },
+  {
+    name: "Condé Nast Traveller India",
+    logo: "/images/press/conde-nast-traveller-india.svg",
+    ratio: 2.817,
+  },
+  {
+    name: "Wezoree",
+    logo: "/images/press/wezoree.svg",
+    ratio: 6.274,
+    href: "https://wezoree.com/vendors/profile/12360-gautam-khullar/",
+  },
+];
+
 /** Awards shown on the About page until a list is set in Sanity. */
 export const ABOUT_AWARDS = [
   {

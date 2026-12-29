@@ -9,6 +9,7 @@ import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import AboutHero from "./AboutHero";
 import ExpandingImage, { type ReelFrame } from "./ExpandingImage";
+import PressLogos from "@/components/common/PressLogos";
 import Honours from "./Honours";
 import LitStatement from "./LitStatement";
 import Philosophy from "./Philosophy";
@@ -106,6 +107,9 @@ export default function AboutView({
 
       {/* Honours: the awards as badges. */}
       <Honours awards={text.awards} className={cn(GUTTER, "pl-12 md:pl-28")} />
+
+      {/* Where the work has appeared. */}
+      <PressLogos className="border-t border-ink/15" />
 
       {/* Closing line and the way in. */}
       <section

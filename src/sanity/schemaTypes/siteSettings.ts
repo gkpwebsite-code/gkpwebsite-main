@@ -7,7 +7,7 @@ export const SITE_SETTINGS_ID = "siteSettings";
 /** Contact details and social links: one place that feeds the footer, menu and inquiry page. */
 export const siteSettings = defineType({
   name: "siteSettings",
-  title: "Contact, social & footer",
+  title: "Contact, social, press & footer",
   type: "document",
   icon: EnvelopeIcon,
   fields: [
@@ -79,6 +79,43 @@ export const siteSettings = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "press",
+      title: "As featured in",
+      type: "array",
+      description:
+        "Magazines and sites that have shown your work. Their logos appear while the site opens, at the end of the home page and on About, in this order. Leave empty to show Vogue India, Condé Nast Traveller India and Wezoree.",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "pressMention",
+          fields: [
+            defineField({
+              name: "name",
+              title: "Name",
+              type: "string",
+              description: 'e.g. "Vogue India".',
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "logo",
+              title: "Logo",
+              type: "image",
+              description:
+                "An SVG or PNG with a transparent background, cropped close to the logo. Any colour: the site shows it in black.",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "href",
+              title: "Link",
+              type: "url",
+              description: "Optional: the article or page about your work.",
+            }),
+          ],
+          preview: { select: { title: "name", media: "logo" } },
+        }),
+      ],
+    }),
     headingLines(
       "footerHeading",
       "Footer heading",
@@ -87,7 +124,7 @@ export const siteSettings = defineType({
   ],
   preview: {
     prepare() {
-      return { title: "Contact, social & footer" };
+      return { title: "Contact, social, press & footer" };
     },
   },
 });

@@ -50,7 +50,7 @@ export const ABOUT_PAGE_QUERY = defineQuery(`
 
 /** Contact details and social links (footer, menu, inquiry page). */
 export const SITE_SETTINGS_QUERY = defineQuery(`
-  *[_id == "siteSettings"][0] { email, phone, basedIn, availability, bookingLine, socialLinks[]{ name, url }, footerHeading }
+  *[_id == "siteSettings"][0] { email, phone, basedIn, availability, bookingLine, socialLinks[]{ name, url }, press[]{ name, logo, href }, footerHeading }
 `);
 
 /** Testimonials page, with each couple's name, slug and main photo. */
