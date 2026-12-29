@@ -54,7 +54,7 @@ export const FOOTER_LINKS: readonly NavLink[] = [
 /** Studio contact details shown in the footer and inquiry flow. */
 export const CONTACT_DETAILS = {
   email: "inquiries@gautamkhullarphotography.com",
-  phone: "+91 99109 97336",
+  phone: "+91 99109 97336 / +91 99582 56582",
   city: "India",
 } as const;
 

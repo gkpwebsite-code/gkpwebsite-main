@@ -23,7 +23,7 @@ export const siteSettings = defineType({
       title: "Phone",
       type: "string",
       description:
-        "Shown in the footer and the inquiry page. Write it the way it should appear, e.g. +91 99109 97336. Tapping it on a phone dials it.",
+        "Shown in the footer and the inquiry page. Write it the way it should appear, e.g. +91 99109 97336. For two numbers, put a slash between them: +91 99109 97336 / +91 99582 56582. Tapping a number on a phone dials it. WhatsApp uses the first one.",
       validation: (rule) => rule.required(),
     }),
     defineField({
