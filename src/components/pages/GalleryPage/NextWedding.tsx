@@ -18,9 +18,16 @@ const FOLLOW_EASE = 0.12;
 
 /**
  * Closing panel of a gallery, half the screen like the opening names panel. The heading fills
- * from grey to black as the panel scrolls in; on desktop the next couple's cover trails the cursor.
+ * from grey to black: with the scroll on desktop, where the next couple's cover also trails the
+ * cursor; in one go on phones, so nothing is redrawn while a finger is moving the page.
  */
-export default function NextWedding({ gallery }: { gallery: Gallery }) {
+export default function NextWedding({
+  gallery,
+  isDesktop,
+}: {
+  gallery: Gallery;
+  isDesktop: boolean;
+}) {
   const panelRef = useRef<HTMLAnchorElement>(null);
   const followerRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
@@ -30,14 +37,24 @@ export default function NextWedding({ gallery }: { gallery: Gallery }) {
     const panel = panelRef.current;
     if (!panel) return;
 
+    if (!isDesktop) {
+      const observer = new IntersectionObserver(
+        ([entry]) =>
+          panel.style.setProperty(
+            "--next-progress",
+            entry.isIntersecting ? "1" : "0",
+          ),
+        { threshold: 0.5 },
+      );
+      observer.observe(panel);
+      return () => observer.disconnect();
+    }
+
     let frame = 0;
     const update = () => {
       frame = 0;
       const rect = panel.getBoundingClientRect();
-      const sideways = window.matchMedia("(min-width: 48rem)").matches;
-      const entered = sideways
-        ? (window.innerWidth - rect.left) / rect.width
-        : (window.innerHeight - rect.top) / rect.height;
+      const entered = (window.innerWidth - rect.left) / rect.width;
       panel.style.setProperty(
         "--next-progress",
         String(Math.min(Math.max(entered, 0), 1)),
@@ -58,7 +75,7 @@ export default function NextWedding({ gallery }: { gallery: Gallery }) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [lenis]);
+  }, [lenis, isDesktop]);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -126,23 +143,23 @@ export default function NextWedding({ gallery }: { gallery: Gallery }) {
       ref={panelRef}
       href={galleryHref(gallery.slug)}
       data-gallery-snap
+      data-gallery-end
       aria-label={`Next wedding: ${gallery.title}`}
       // Own ground, in the next couple's colour: a lead into their gallery, and something for
       // the inverting text below to invert against inside the gallery's moving track.
       style={galleryColorVars(gallery.background)}
-      className="relative flex h-svh w-full shrink-0 flex-col items-center justify-center overflow-hidden bg-(--gallery-bg) px-8 text-center md:h-full md:w-[50vw]"
+      className="relative flex h-lvh w-full shrink-0 flex-col items-center justify-center overflow-hidden bg-(--gallery-bg) px-8 text-center md:h-full md:w-[50vw]"
     >
       {/*
        * Heading and names sit above the hover photo and invert where they cross it, like MENU
-       * and CONTACT: drawn white in difference mode, they read black on the white panel.
+       * and CONTACT: drawn white in difference mode, they read black on the white panel. Phones
+       * have no hover photo, so they use the plain text colour, which is lighter to scroll.
        */}
-      <span className="pointer-events-none relative z-10 flex flex-col items-center text-paper mix-blend-difference">
+      <span className="pointer-events-none relative z-10 flex flex-col items-center text-(--gallery-ink) md:text-paper md:mix-blend-difference">
         <span aria-hidden="true" className="relative inline-block">
-          <span className={`${HEADING_CLASS} block text-paper/15`}>
-            {HEADING}
-          </span>
+          <span className={`${HEADING_CLASS} block opacity-15`}>{HEADING}</span>
           <span
-            className={`${HEADING_CLASS} absolute inset-0 block text-paper`}
+            className={`${HEADING_CLASS} absolute inset-0 block transition-[clip-path] duration-[1100ms] ease-[cubic-bezier(0.33,1,0.68,1)] md:transition-none`}
             style={{
               clipPath:
                 "inset(0 calc((1 - var(--next-progress, 0)) * 100%) 0 0)",
@@ -150,9 +167,9 @@ export default function NextWedding({ gallery }: { gallery: Gallery }) {
           >
             {HEADING}
           </span>
-          <span className="mt-3 block h-px w-full bg-paper/15 md:mt-4">
+          <span className="mt-3 block h-px w-full bg-current/15 md:mt-4">
             <span
-              className="block h-full origin-left bg-paper"
+              className="block h-full origin-left bg-current transition-[scale] duration-[1100ms] ease-[cubic-bezier(0.33,1,0.68,1)] md:transition-none"
               style={{ scale: "var(--next-progress, 0) 1" }}
             />
           </span>
@@ -180,6 +197,9 @@ export default function NextWedding({ gallery }: { gallery: Gallery }) {
           fill
           quality={90}
           sizes="52vw"
+          // Ready before it's reached, so it never pops in during the last swipe.
+          loading="eager"
+          fetchPriority="low"
           className="object-cover"
         />
       </span>

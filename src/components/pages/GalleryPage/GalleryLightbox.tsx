@@ -115,13 +115,16 @@ export default function GalleryLightbox({
       aria-modal="true"
       aria-label={`${title}, all photographs`}
       inert={!open}
+      // The page's smooth scroller is paused while this is open and would cancel every finger
+      // movement; this keeps it out of the viewer, so swiping works.
+      data-lenis-prevent
       data-open={open ? "" : undefined}
-      className="group/lightbox invisible fixed inset-0 z-[70] flex flex-col bg-(--gallery-bg) text-(--gallery-ink) opacity-0 transition-[opacity,visibility] duration-500 ease-[cubic-bezier(0.33,1,0.68,1)] data-open:visible data-open:opacity-100 md:hidden"
+      className="group/lightbox invisible fixed inset-0 z-[70] flex touch-none flex-col bg-(--gallery-bg) text-(--gallery-ink) opacity-0 transition-[opacity,visibility] duration-500 ease-[cubic-bezier(0.33,1,0.68,1)] data-open:visible data-open:opacity-100 md:hidden"
     >
       <div
         ref={slidesRef}
         className={cn(
-          "flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain pt-20 pb-4",
+          "flex min-h-0 flex-1 touch-pan-x snap-x snap-mandatory overflow-x-auto overscroll-x-contain pt-20 pb-4",
           "scale-[0.96] transition-[scale] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-open/lightbox:scale-100",
           HIDE_SCROLLBAR,
         )}
@@ -154,7 +157,7 @@ export default function GalleryLightbox({
         <div
           ref={thumbsRef}
           className={cn(
-            "relative flex min-w-0 flex-1 gap-1.5 overflow-x-auto",
+            "relative flex min-w-0 flex-1 touch-pan-x gap-1.5 overflow-x-auto",
             HIDE_SCROLLBAR,
           )}
         >
