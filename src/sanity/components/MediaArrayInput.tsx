@@ -12,6 +12,7 @@ import {
   type ObjectItem,
   type ObjectSchemaType,
 } from "sanity";
+import { ConnectionError, uploadFile } from "../lib/upload";
 
 function itemKey() {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 12);
@@ -34,13 +35,18 @@ function fieldLimit(path: ArrayOfObjectsInputProps["path"]) {
 
 /**
  * Image/file arrays with a working multi-select upload:
- * picks files → uploads to the asset CDN → appends each item to the array.
+ * picks files → uploads to the asset CDN → appends each item to the array. A file that fails is
+ * skipped and named at the end, so one bad moment never stops the rest.
  */
 export function MediaArrayInput(props: ArrayOfObjectsInputProps) {
   const client = useClient({ apiVersion: "2025-01-01" });
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{
+    current: number;
+    total: number;
+  } | null>(null);
+  const busy = progress !== null;
 
   const memberType = props.schemaType.of[0] as ObjectSchemaType | undefined;
   const isFile = memberType?.name === "file";
@@ -71,14 +77,17 @@ export function MediaArrayInput(props: ArrayOfObjectsInputProps) {
       }
       if (queue.length === 0) return;
 
-      setBusy(true);
       let ok = 0;
-      try {
-        for (const file of queue) {
-          const asset = await client.assets.upload(
+      const failed: string[] = [];
+      let reason = "";
+      let offline = 0;
+      for (const [index, file] of queue.entries()) {
+        setProgress({ current: index + 1, total: queue.length });
+        try {
+          const asset = await uploadFile(
+            client,
             isFile ? "file" : "image",
             file,
-            { filename: file.name },
           );
           // Built first, then passed: the item type only declares `_key`, but Sanity needs
           // `_type` and the asset reference too.
@@ -92,20 +101,35 @@ export function MediaArrayInput(props: ArrayOfObjectsInputProps) {
           };
           props.onItemAppend(item);
           ok += 1;
+          offline = 0;
+        } catch (error) {
+          failed.push(file.name);
+          reason = error instanceof Error ? error.message : "";
+          offline = error instanceof ConnectionError ? offline + 1 : 0;
+          // Two files in a row with no connection: stop, rather than wait through all the rest.
+          if (offline === 2) {
+            failed.push(...queue.slice(index + 1).map(({ name }) => name));
+            break;
+          }
         }
+      }
+      setProgress(null);
+      if (ok > 0) {
         toast.push({
           status: "success",
           title: ok === 1 ? "Uploaded 1 file" : `Uploaded ${ok} files`,
         });
-      } catch (error) {
+      }
+      if (failed.length > 0) {
+        const names = failed.slice(0, 5).join(", ");
+        const more = failed.length > 5 ? ` and ${failed.length - 5} more` : "";
         toast.push({
           status: "error",
-          title: "Upload failed",
-          description:
-            error instanceof Error ? error.message : "Could not upload files.",
+          title: `${failed.length} of ${queue.length} not uploaded`,
+          description: `${names}${more}. ${reason}`,
+          duration: 60000,
+          closable: true,
         });
-      } finally {
-        setBusy(false);
       }
     },
     [client, currentCount, isFile, limit, memberType, props, toast],
@@ -155,7 +179,11 @@ export function MediaArrayInput(props: ArrayOfObjectsInputProps) {
               <Button
                 icon={UploadIcon}
                 mode="ghost"
-                text={busy ? "Uploading…" : "Upload multiple…"}
+                text={
+                  progress
+                    ? `Uploading ${progress.current} of ${progress.total}…`
+                    : "Upload multiple…"
+                }
                 disabled={busy || full}
                 onClick={openPicker}
               />
@@ -165,7 +193,8 @@ export function MediaArrayInput(props: ArrayOfObjectsInputProps) {
       })}
       {busy && (
         <Text size={1} muted>
-          Uploading — keep this document open until it finishes.
+          Uploading. Keep this page open until it finishes. If the internet
+          drops, it tries again by itself.
         </Text>
       )}
     </Stack>
