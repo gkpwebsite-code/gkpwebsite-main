@@ -12,7 +12,7 @@ import {
 import RollingWord from "@/components/common/RollingWord";
 import FooterWordmark from "./FooterWordmark";
 import { useLenis } from "@/lib/lenis";
-import { phoneHref } from "@/lib/site-settings";
+import PhoneNumbers from "@/components/common/PhoneNumbers";
 import { useSiteSettings } from "./SiteSettingsProvider";
 import { cn } from "@/lib/utils";
 
@@ -127,12 +127,9 @@ export default function SiteFooter({
                 {contact.email}
               </a>
               <br />
-              <a
-                href={phoneHref(contact.phone)}
-                className={cn(VALUE, UNDERLINE)}
-              >
-                {contact.phone}
-              </a>
+              <span className={VALUE}>
+                <PhoneNumbers phone={contact.phone} className={UNDERLINE} />
+              </span>
             </div>
 
             <div>

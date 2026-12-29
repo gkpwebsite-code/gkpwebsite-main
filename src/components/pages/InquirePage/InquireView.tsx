@@ -31,6 +31,8 @@ import InquireDates from "./InquireDates";
 import InquireFaq from "./InquireFaq";
 import { Field, FieldError, LEGEND, Pills, TextArea } from "./InquireFields";
 import InquirePhone from "./InquirePhone";
+import PhoneNumbers from "@/components/common/PhoneNumbers";
+import { phoneNumbers } from "@/lib/site-settings";
 import { useSiteSettings } from "@/components/layout/SiteSettingsProvider";
 
 /** Photos for the page (from Sanity, or the couples' covers); the panel turns through them down the page. */
@@ -275,7 +277,8 @@ export default function InquireView({
   const [thanksClosed, setThanksClosed] = useState<InquiryState | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const phoneDigits = contact.phone.replace(/[^\d]/g, "");
+  // WhatsApp opens a chat with the first number.
+  const whatsapp = phoneNumbers(contact.phone)[0]?.replace(/\D/g, "");
   const instagram = contact.socialLinks.find(
     ({ name }) => name === "Instagram",
   );
@@ -353,14 +356,17 @@ export default function InquireView({
               </div>
               <div className="col-span-2 sm:col-span-1">
                 <span className={DETAIL_LABEL}>Phone</span>
-                <a href={`tel:+${phoneDigits}`} className={DETAIL_VALUE}>
-                  {contact.phone}
-                </a>
+                <span className="font-logo text-base font-bold md:text-lg">
+                  <PhoneNumbers
+                    phone={contact.phone}
+                    className={DETAIL_VALUE}
+                  />
+                </span>
               </div>
               <div>
                 <span className={DETAIL_LABEL}>WhatsApp</span>
                 <a
-                  href={`https://wa.me/${phoneDigits}`}
+                  href={`https://wa.me/${whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={DETAIL_VALUE}

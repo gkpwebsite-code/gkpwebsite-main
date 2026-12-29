@@ -40,6 +40,13 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   footerHeading: FOOTER_TEXT.heading,
 };
 
+/** The numbers in the phone setting, which are written with a slash between them. */
+export const phoneNumbers = (phone: string) =>
+  phone
+    .split("/")
+    .map((number) => number.trim())
+    .filter(Boolean);
+
 /** `tel:` link for a phone number written for people. */
 export const phoneHref = (phone: string) =>
   `tel:${phone.replace(/[^\d+]/g, "")}`;

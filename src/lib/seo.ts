@@ -10,7 +10,7 @@ import type {
   FaqEntry,
   TestimonialsContent,
 } from "@/lib/site-content";
-import type { SiteSettings } from "@/lib/site-settings";
+import { phoneNumbers, type SiteSettings } from "@/lib/site-settings";
 import { FEATURED_QUOTE, TESTIMONIALS } from "@/lib/testimonials";
 import { realPlace } from "@/lib/utils";
 
@@ -145,7 +145,7 @@ export function studioGraph(
         logo: absoluteUrl("/images/gk-logo/favicon-studio.png"),
         image: absoluteUrl(image),
         email: settings.email,
-        telephone: settings.phone,
+        telephone: phoneNumbers(settings.phone),
         address: {
           "@type": "PostalAddress",
           addressLocality: STUDIO.city,
