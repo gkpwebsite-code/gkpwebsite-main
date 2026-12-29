@@ -56,7 +56,7 @@ export default defineConfig({
             singleton(S, "privacyPage", "Privacy policy"),
             singleton(S, "notFoundPage", "Page not found (404)"),
             S.divider().title("Everywhere on the site"),
-            singleton(S, "siteSettings", "Contact, social & footer"),
+            singleton(S, "siteSettings", "Contact, social, press & footer"),
             singleton(S, "seoSettings", "Google & sharing"),
           ]),
     }),

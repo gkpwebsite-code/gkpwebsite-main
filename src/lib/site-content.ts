@@ -88,7 +88,17 @@ type SanitySiteSettings = {
   availability?: string | null;
   bookingLine?: string | null;
   socialLinks?: { name?: string | null; url?: string | null }[] | null;
+  press?:
+    | { name?: string | null; logo?: SanityImageRef; href?: string | null }[]
+    | null;
   footerHeading?: (string | null)[] | null;
+};
+
+/** Width over height, read from the size Sanity writes into an image's id ("…-300x120-png"). */
+const ratioOf = (image: SanityImageRef) => {
+  const [, width, height] =
+    image?.asset?._ref?.match(/-(\d+)x(\d+)-/)?.map(Number) ?? [];
+  return width && height ? width / height : 3;
 };
 
 /** Cached per request, so the layout, footer and pages share one fetch. */
@@ -98,6 +108,19 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const socialLinks = (doc.socialLinks ?? [])
     .filter((link) => link.name?.trim() && link.url?.trim())
     .map((link) => ({ name: link.name!.trim(), href: link.url!.trim() }));
+  const press = (doc.press ?? []).flatMap(({ name, logo, href }) => {
+    const src = imageUrl(logo ?? null, 800);
+    return name?.trim() && src
+      ? [
+          {
+            name: name.trim(),
+            logo: src,
+            ratio: ratioOf(logo ?? null),
+            href: href ?? undefined,
+          },
+        ]
+      : [];
+  });
   return {
     email: pick(doc.email, DEFAULT_SITE_SETTINGS.email),
     phone: pick(doc.phone, DEFAULT_SITE_SETTINGS.phone),
@@ -106,6 +129,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     bookingLine: pick(doc.bookingLine, DEFAULT_SITE_SETTINGS.bookingLine),
     socialLinks:
       socialLinks.length > 0 ? socialLinks : DEFAULT_SITE_SETTINGS.socialLinks,
+    press: press.length > 0 ? press : DEFAULT_SITE_SETTINGS.press,
     footerHeading: pickList(
       doc.footerHeading,
       DEFAULT_SITE_SETTINGS.footerHeading,

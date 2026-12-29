@@ -3,9 +3,17 @@ import {
   SOCIAL_LINKS,
   type SocialLink,
 } from "@/lib/constants";
-import { FOOTER_TEXT } from "@/lib/page-text";
+import { FOOTER_TEXT, PRESS } from "@/lib/page-text";
 
-/** Contact details, social links and footer words, edited in Sanity under “Contact, social & footer”. */
+/** A publication the studio's work has appeared in; `ratio` is its logo's width over height. */
+export type PressMention = {
+  name: string;
+  logo: string;
+  ratio: number;
+  href?: string;
+};
+
+/** Contact details, social links, press and footer words, edited in Sanity under “Contact, social, press & footer”. */
 export type SiteSettings = {
   email: string;
   phone: string;
@@ -14,6 +22,8 @@ export type SiteSettings = {
   /** Short line under the email in the menu, e.g. "Now booking 2027 & 2028". */
   bookingLine: string;
   socialLinks: readonly SocialLink[];
+  /** "As featured in" logos: the opening, the end of the home page and About. */
+  press: readonly PressMention[];
   /** The footer's big invitation, one entry per line. */
   footerHeading: readonly string[];
 };
@@ -26,6 +36,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   availability: "Available worldwide",
   bookingLine: "Now booking 2027 & 2028",
   socialLinks: SOCIAL_LINKS,
+  press: PRESS,
   footerHeading: FOOTER_TEXT.heading,
 };
 

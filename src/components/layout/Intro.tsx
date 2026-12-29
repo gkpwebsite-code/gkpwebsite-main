@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { IntroPress } from "@/components/common/PressLogos";
 
 /** Counter reaches 100% as the last letter lands; keep in step with the letter roll in globals.css. */
 const MIN_LOAD_MS = 2000;
@@ -39,7 +40,8 @@ function shuffleRiseOrder() {
 }
 
 /**
- * On every page load: letters roll on a blank screen while a 0–100% counter tracks loading,
+ * On every page load: letters roll on a blank screen while a 0–100% counter tracks loading and
+ * the "as featured in" logos fade in above it,
  * the blank screen fades as photos rise in behind the centred name, then the name glides
  * into its corner.
  */
@@ -100,8 +102,9 @@ export default function Intro() {
   return (
     <div
       aria-hidden="true"
-      className="intro-overlay fixed inset-0 z-40 flex items-end justify-center bg-canvas pb-6 text-ink md:pb-8"
+      className="intro-overlay fixed inset-0 z-40 flex flex-col items-center justify-end gap-12 bg-canvas pb-6 text-ink md:gap-14 md:pb-8"
     >
+      <IntroPress />
       <span
         ref={counterRef}
         className="font-logo-sub text-2xl leading-none font-normal tracking-[0.06em] tabular-nums md:text-3xl"
